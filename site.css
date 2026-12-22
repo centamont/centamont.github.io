@@ -896,6 +896,8 @@ header.site nav.main.jump,header.site nav.main.jump.open{transition:clip-path 32
 .rp-hatch{stroke:var(--sold-line);stroke-width:1.2}
 .rp-c:is(.open,.later){stroke:var(--faint)}
 .rp-c.later{stroke-dasharray:2 2}
+.rp-el{fill:none;stroke:var(--fg);stroke-width:.7;opacity:.45}
+.rp-br{fill:none;stroke:var(--faint);stroke-width:.8}
 .rp-key{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
 .rp-key li{display:flex;align-items:center;gap:8px}
 .rp-key i{display:inline-block;width:22px;height:0;border-top:2px solid var(--sold-line)}.rp-key .k-act{border-top-color:var(--sold-line)}

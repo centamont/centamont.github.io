@@ -671,6 +671,8 @@ html.js .pc-nojs{display:none}
 .dv-rise .framef{stroke:var(--fg);opacity:.45}
 .dv-rise .done{stroke-width:var(--lw-profile)}
 .dv-rise .sold{fill:var(--sold);fill-opacity:.3;stroke:none}
+/* the first release, bracketed beside the planned tower at Strategy: the residences Launch then sells */
+.dv-rise .rel{fill:none;stroke:var(--sold-line);stroke-width:var(--lw-object)}
 .dv-rise .soldf{stroke:var(--sold-line);stroke-width:var(--lw-detail)}
 .dv-rise .tree{fill:none;stroke-width:var(--lw-object);stroke-linejoin:round}
 .dv-rise .door,.dv-rise .st{stroke-width:var(--lw-object)}

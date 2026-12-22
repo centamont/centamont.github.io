@@ -702,7 +702,7 @@ test('the specimen register form confirms on the page and sends nothing', async 
   await expect(page.locator('#psName')).toBeFocused();
   await page.locator('#psName').fill('Ana Ribeiro');
   await page.locator('#psEmail').fill('ana@example');
-  await page.locator('#psWant').selectOption('Two bedrooms');
+  await page.locator('#psWant').selectOption('Three bedrooms');
   await form.getByRole('button', { name: 'Register interest' }).click();
   await expect(page.locator('#psEmail')).toHaveAttribute('aria-invalid', 'true');
   await page.locator('#psEmail').fill('ana@example.com');
@@ -1010,6 +1010,16 @@ test('the firm\'s facts are written from one file', async ({}, info) => {
   try { execFileSync('python3', ['tools/firm.py', '--check'], { encoding: 'utf8' }); }
   catch (e) { out = String(e.stdout || e.message); }
   expect(out, 'a page is stale: run python3 tools/firm.py').toBe('');
+});
+
+// The one building every specimen shows (the tower on the home page: its elevation, stacking plan, pace, price list,
+// plan and the developer page's six steps) is drawn by tools/building.py between <!-- building:NAME --> markers.
+test('the specimen drawings are written from the tower\'s model', async ({}, info) => {
+  test.skip(info.project.name !== 'desktop', 'file check, once');
+  let out = '';
+  try { execFileSync('python3', ['tools/building.py', '--check'], { encoding: 'utf8' }); }
+  catch (e) { out = String(e.stdout || e.message); }
+  expect(out, 'a drawing is stale: run python3 tools/building.py').toBe('');
 });
 
 // Every page's footer, the drawing's title block, is written by tools/footer.py from one table, and its date and revision
