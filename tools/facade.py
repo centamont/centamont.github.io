@@ -5,16 +5,18 @@ not script, so the security policy itself does not change).
 One building front of three bays under a shared cornice, on one ground line, and in the bays one building at three
 stages, the firm's three practices in order:
 
-  I   Development advisory: the typical floor of the tower, pinned to the drafting sheet before the design is final:
-      the balcony's edge and the glass behind it, eight columns, a core of two lifts, a lobby and a stair, four
-      residences, each with its door off the lobby and a bedroom in its corner, a dimension string on the column lines,
-      a scale bar and a north point in the sheet's title strip. The south-east residence is priced, in bronze.
-  II  Sales & marketing: the same tower in elevation, its balconies stepping round it floor by floor, a raked blade
-      over the penthouse, the sales pavilion under its long canopy at the foot, and a level rule beside it whose bronze
-      length is the floors already sold, which fill in bronze from the ground up.
+  I   Development advisory: the typical floor of the tower on the home page (level 18), pinned to the drafting sheet
+      before the design is final: the terrace's edge swelling like a tide and the glass behind it, eight columns, a
+      core of two lifts, the stair and the lift lobby, the party wall, two residences (the bay side east, the city side
+      west), each with its door off the lobby and a bedroom in either corner, a dimension string on the column lines,
+      a scale bar and a north point in the sheet's title strip. The bay-side residence is priced, in bronze.
+  II  Sales & marketing: the same tower in elevation, 34 levels from tools/building.py (the port of _src/model.js), its
+      terraces stepping round it level by level and the louvred screen of its crown, the sales pavilion under its
+      long canopy at the foot, and a level rule beside it whose bronze bracket is release one, sold out. The
+      residences under contract, the weekly report's thirty, stand in bronze each in its place.
   III Private clients: the same tower's front door at street level, drawn closer: the canopy on its one column, the
       pavilion's glass and screens, a pair of tall doors with the right leaf open, the light inside falling down the
-      two steps to the pavement, and the tower going on up past the top of the bay, cut by a break line.
+      two steps to the pavement, and the tower's terraces going on up past the top of the bay.
 
 Each bay is one <g> (the page's CSS lights the bronze in the <g> of the practice in hand, by its position, so the three
 stay the only <g> elements in the drawing). Pens, as DESIGN.md sets them: "pf" profile, plain object, "dt" detail,
@@ -24,11 +26,15 @@ the light), "br" a bronze line. Every stroked path draws itself in order of its 
 """
 import math
 import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / 'tools'))
+# the building in every bay is the tower on the home page, from the same port of _src/model.js the specimens use
+from building import (EL, FLOORS, PODIUM, CROWN, PLANS, RES0, RES1, RELEASES, SIGNED, cell, sold,  # noqa: E402
+                      tower_paths, outline as tower_outline)
 G = 296.5                                           # the bays' floor, where each drawing stands
-E = 3.5                                             # how far a balcony stands out past the tower's glass
 
 
 def n(v):
@@ -108,137 +114,153 @@ def frame():
 
 
 # ---------------------------------------------------------------------------------------- I: the typical floor, on paper
+TYP = 17                                            # level 18, a typical floor of release one
+
+
+def typical():
+    """Level 18's glass line and terrace edge from the tower's own model, turned back square to the sheet (the model
+    twists the tower a little floor by floor; a plan is drawn on the building's grid)."""
+    g, e = PLANS[TYP]
+    rot = 0.12 * min(1, (TYP - PODIUM) / (CROWN - PODIUM))
+    c, s_ = math.cos(-rot), math.sin(-rot)
+    turn = lambda p: (c * p[0] - s_ * p[1], s_ * p[0] + c * p[1])
+    return [turn(q) for q in g], [turn(q) for q in e]
+
+
 def plan():
     p = Pen()
-    CX, CY = 207.5, 171.5                             # the plan's centre
+    CX, CY = 207.5, 172                             # the plan's centre: the core's middle, on the party wall
+    U = 21                                          # one model unit, in the bay's units
     SX0, SY0, SX1, SY1 = 87.5, 78.5, 327.5, 284.5   # the sheet
     TS = 266.5                                      # the title strip's top
+    P = lambda x, z: (CX + x * U, CY - z * U)       # north up, the bay (east) to the right
+    ring = lambda pts: 'M' + 'L'.join(f'{n(P(x, z)[0])} {n(P(x, z)[1])}' for x, z in pts) + 'Z'
+    glass, edge = typical()
+    gx = max(x for x, z in glass)
+    zn = max(z for x, z in glass)                   # the glass on the north and south faces, where they run straight
     # the sheet first, pinned at its two top corners, with its title strip along the foot
     p.path(rect(SX0, SY0, SX1 - SX0, SY1 - SY0) + hline(SX0, SX1, TS) + vline(287.5, TS, SY1), 'dt')
-    # the floor plate: the balcony's edge in the profile pen, the glass a step inside it
-    BX0, BY0, BX1, BY1, BR = 109.5, 105.5, 305.5, 237.5, 40
-    GI = 7
-    GX0, GY0, GX1, GY1 = BX0 + GI, BY0 + GI, BX1 - GI, BY1 - GI
-    p.path(rrect(BX0, BY0, BX1, BY1, BR), 'pf')
-    p.path(rrect(GX0, GY0, GX1, GY1, BR - GI))
-    # the core: two lifts, the lobby between, the stair
-    KX0, KX1, KY0, KY1 = 177.5, 237.5, 157.5, 185.5
-    LX, SX = 195.5, 219.5
-    core = [rect(KX0 + 3, KY0 + 3, LX - KX0 - 4.5, (KY1 - KY0) / 2 - 3.5),
-            rect(KX0 + 3, CY + .5, LX - KX0 - 4.5, (KY1 - KY0) / 2 - 3.5)]
-    for y0 in (KY0 + 3, CY + .5):
-        y1 = y0 + (KY1 - KY0) / 2 - 3.5
-        core += [line(KX0 + 3, y0, LX - 1.5, y1), line(LX - 1.5, y0, KX0 + 3, y1)]
-    for k in range(10):
-        core.append(vline(SX + 2 + k * 1.6, KY0 + 3, KY1 - 3))
-    core.append(hline(SX + 1.5, KX1 - 2.5, CY))
+    # the floor plate: the terrace's edge in the profile pen, swelling like a tide; the glass behind it
+    p.path(ring(edge), 'pf')
+    p.path(ring(glass))
+    # the core: two lifts on the north, the stair on the south, the lift lobby between, opening east and west
+    KX, KZ = 1.1, 1.0
+    core = []
+    for x0, x1 in ((-0.95, -0.08), (0.08, 0.95)):
+        a, b = P(x0, 0.9), P(x1, 0.3)
+        core += [rect(a[0], a[1], b[0] - a[0], b[1] - a[1]), line(a[0], a[1], b[0], b[1]), line(b[0], a[1], a[0], b[1])]
+    a, b = P(-0.95, -0.3), P(0.95, -0.9)
+    core += [rect(a[0], a[1], b[0] - a[0], b[1] - a[1])] + [vline(a[0] + i * (b[0] - a[0]) / 12, a[1], b[1]) for i in range(1, 12)]
+    core.append(hline(a[0], b[0], (a[1] + b[1]) / 2))
     p.path(''.join(core), 'dt')
-    # four residences, a door to each off the lobby, a bedroom in each corner with its own door
+    # two residences, a door to each off the lobby, and in each a bedroom in either corner on its own door
     rooms, doors = [], []
-    for sx, sy in ((1, 1), (-1, 1), (1, -1), (-1, -1)):
-        X = lambda x: CX + sx * (x - CX)
-        Y = lambda y: CY + sy * (y - CY)
-        sw = 0 if sx * sy > 0 else 1
-        # the bedroom: its wall from the glass to a door, then along to the glass on the other side
-        rooms.append(f'M{n(X(156.5))} {n(Y(GY0))}V{n(Y(130.5))}')
-        rooms.append(f'M{n(X(GX0))} {n(Y(144.5))}H{n(X(156.5))}V{n(Y(142.5))}')
-        doors.append(f'M{n(X(156.5))} {n(Y(130.5))}H{n(X(144.5))}'
-                     f'A12 12 0 0 {1 - sw} {n(X(156.5))} {n(Y(142.5))}')
-        # the entry, off the lobby's north or south wall
-        doors.append(f'M{n(X(198.5))} {n(Y(KY0))}V{n(Y(KY0 - 7))}A7 7 0 0 {sw} {n(X(205.5))} {n(Y(KY0))}')
+    for sx in (1, -1):
+        for sz in (1, -1):
+            # the bedroom's wall: on from the core's corner toward the glass, with its door in it
+            a, b, c2 = P(sx * KX, sz * KZ), P(sx * 1.75, sz * KZ), P(sx * 2.35, sz * KZ)
+            g_ = P(sx * (gx - 0.02), sz * KZ)
+            rooms.append(hline(b[0], a[0], a[1]) if sx > 0 else hline(a[0], b[0], a[1]))
+            rooms.append(hline(c2[0], g_[0], a[1]))
+            r = abs(c2[0] - b[0])
+            sweep = 1 if sx * sz > 0 else 0
+            doors.append(f'M{n(b[0])} {n(b[1])}V{n(b[1] - sz * r)}A{n(r)} {n(r)} 0 0 {sweep} {n(c2[0])} {n(c2[1])}')
+            # the bath and dressing room behind it, between the core's line and the party wall
+            t = P(sx * KX, sz * (zn - 0.02))
+            rooms.append(vline(a[0], a[1], t[1]))
+        # the entry, through the core's east or west wall
+        e0, e1 = P(sx * KX, 0.22), P(sx * KX, -0.22)
+        r = abs(e1[1] - e0[1])
+        doors.append(f'M{n(e0[0])} {n(e0[1])}H{n(e0[0] + sx * r)}A{n(r)} {n(r)} 0 0 {1 if sx > 0 else 0} {n(e1[0])} {n(e1[1])}')
     p.path(''.join(rooms), 'dt')
     p.path(''.join(doors), 'dt')
-    # the dimension string over the north front, on the column lines
-    xs = [BX0, 140.5, CX, 274.5, BX1]
-    dim = [hline(BX0 - 5, BX1 + 5, 97.5)] + [vline(x, 93.5, 102.5) for x in xs]
-    dim += [line(x - 2.5, 100, x + 2.5, 95) for x in xs]
-    # and over it the column grid, a bubble at the head of each line
-    dim += [circle(x, 87.5, 3.5) + vline(x, 91, 93.5) for x in xs[1:-1]]
+    # the dimension string over the north front, on the column lines, and the column grid above it
+    xs = [P(-gx, 0)[0], P(-1.2, 0)[0], CX, P(1.2, 0)[0], P(gx, 0)[0]]
+    top = P(0, max(z for x, z in edge))[1] - 8
+    dim = [hline(xs[0] - 5, xs[-1] + 5, top)] + [vline(x, top - 4, top + 5) for x in xs]
+    dim += [line(x - 2.5, top + 2.5, x + 2.5, top - 2.5) for x in xs]
+    dim += [circle(x, top - 10, 3.5) + vline(x, top - 6.5, top - 4) for x in xs[1:-1]]
     p.path(''.join(dim), 'dt')
     # the title strip: a scale bar in four parts, and the north point
     p.path(rect(99.5, 273.5, 64, 4) + ''.join(vline(x, 273.5, 277.5) for x in (115.5, 131.5, 147.5)) + circle(307.5, 275.5, 5.5)
            + 'M307.5 268.5L310 279L307.5 277L305 279Z', 'dt')
     p.path(circle(SX0 + 6, SY0 + 6, 1.6) + circle(SX1 - 6, SY0 + 6, 1.6), 'dt')
-    # the priced residence, the south-east, in bronze; then the cut: core walls, demising walls and the columns
-    p.fill(f'M{n(CX + 1.25)} {n(KY1 + 1.25)}V{n(GY1)}H{n(GX1 - (BR - GI))}A{n(BR - GI)} {n(BR - GI)} 0 0 0 {n(GX1)} {n(GY1 - (BR - GI))}'
-           f'V{n(CY + 1.25)}H{n(KX1 + 1.25)}V{n(KY1 + 1.25)}Z', 'b')
-    # the lobby's doors are gaps in its north and south walls
-    w = [rect(KX0, KY0, 21, 2.5), rect(205.5, KY0, 4, 2.5), rect(216.5, KY0, KX1 - 216.5, 2.5),
-         rect(KX0, KY1 - 2.5, 21, 2.5), rect(205.5, KY1 - 2.5, 4, 2.5), rect(216.5, KY1 - 2.5, KX1 - 216.5, 2.5),
-         rect(KX0, KY0, 2.5, KY1 - KY0), rect(KX1 - 2.5, KY0, 2.5, KY1 - KY0), rect(LX - 1.5, KY0, 1.5, KY1 - KY0),
-         rect(SX, KY0, 1.5, KY1 - KY0), rect(KX0, CY - .75, LX - KX0, 1.5)]
-    w += [rect(CX - 1.6, GY0, 3.2, KY0 - GY0), rect(CX - 1.6, KY1, 3.2, GY1 - KY1),
-          rect(GX0, CY - 1.6, KX0 - GX0, 3.2), rect(KX1, CY - 1.6, GX1 - KX1, 3.2)]
-    for x in (140.5, CX, 274.5):
-        for y in (GY0 + 2.5, GY1 - 2.5):
-            w.append(rect(x - 3, y - 3, 6, 6))
-    for x in (GX0 + 2.5, GX1 - 2.5):
-        w.append(rect(x - 3, CY - 3, 6, 6))
+    # the priced residence, the bay side, in bronze: inside the glass east of the party wall, less the core's half
+    east = [q for q in glass if q[0] > 0.001]
+    i = next(j for j in range(len(glass)) if glass[j][0] > 0.001 and glass[j - 1][0] <= 0.001)
+    east = [glass[(i + j) % len(glass)] for j in range(len(glass)) if glass[(i + j) % len(glass)][0] > 0.001]
+    z0, z1 = east[0][1], east[-1][1]
+    pts = [(0, z0)] + east + [(0, z1), (0, KZ if z1 > 0 else -KZ), (KX, KZ if z1 > 0 else -KZ), (KX, -KZ if z1 > 0 else KZ), (0, -KZ if z1 > 0 else KZ)]
+    p.fill(ring([(x + (0.06 if x <= 0.001 else 0), z) for x, z in pts]), 'b')
+    # the cut: the core's walls (the entries are gaps), the party wall, and the columns
+    w = []
+    def wall(x0, z0_, x1, z1_, t=2.5):
+        a, b = P(x0, z0_), P(x1, z1_)
+        xa, xb, ya, yb = min(a[0], b[0]), max(a[0], b[0]), min(a[1], b[1]), max(a[1], b[1])
+        if xb - xa < t:
+            xa, xb = (xa + xb - t) / 2, (xa + xb + t) / 2
+        if yb - ya < t:
+            ya, yb = (ya + yb - t) / 2, (ya + yb + t) / 2
+        w.append(rect(xa, ya, xb - xa, yb - ya))
+    wall(-KX, KZ, KX, KZ)
+    wall(-KX, -KZ, KX, -KZ)
+    for sx in (1, -1):
+        wall(sx * KX, KZ, sx * KX, 0.22)
+        wall(sx * KX, -0.22, sx * KX, -KZ)
+    wall(-0.95, 0.27, 0.95, 0.27, 1.5)
+    wall(0, KZ, 0, zn - 0.02, 3.2)
+    wall(0, -KZ, 0, -zn + 0.02, 3.2)
+    for x in (-1.2, 1.2):
+        for z in (zn - 0.14, -zn + 0.14):
+            a = P(x, z)
+            w.append(rect(a[0] - 3, a[1] - 3, 6, 6))
+    for x in (gx - 0.14, -gx + 0.14):
+        a = P(x, 0)
+        w.append(rect(a[0] - 3, a[1] - 3, 6, 6))
     p.fill(''.join(w), 'w')
     p.fill(rect(99.5, 273.5, 16, 4) + rect(131.5, 273.5, 16, 4) + 'M307.5 268.5L310 279L307.5 277Z', 'k')
     return p.out
 
 
 # ----------------------------------------------------------------------------------------------------- II: the tower
-FLOORS = 28                                         # the tower's floors, canopy to roof
-
-
-def half(t):
-    """the tower's half width at height t (0 at the canopy, 1 at the roof), at the tower bay's scale: it rises straight,
-    then opens a little toward the crown"""
-    return 28 + 3 * t ** 3
-
-
-def side(cx, ys, dt, off, sign, scale=1, frac=1):
-    """the points of one side of the tower, floor by floor (sign -1 the west, 1 the east), a distance off the glass,
-    or a fraction of the way out to it"""
-    return [(cx + sign * scale * (frac * half(k * dt) + off), y) for k, y in enumerate(ys)]
-
-
 def poly(pts, close=False):
     return 'M' + 'L'.join(f'{n(x)} {n(y)}' for x, y in pts) + ('Z' if close else '')
+
+
+TS_ = 6.1                                           # one level, in the tower bay's units
 
 
 def tower():
     p = Pen()
     CX = 600
-    CT = 262.5                                      # the canopy's top, where the shaft starts
-    FH = 6
-    TOP = CT - FLOORS * FH                          # the roof
-    floors = [CT - FH * k for k in range(FLOORS + 1)]
-    dt = 1 / FLOORS
-    sold = 16
-    hw = lambda y: half((CT - y) / (CT - TOP))
-    # the silhouette first: the balconies' edges, one band a floor, up to the roof
-    p.path(poly(side(CX, floors, dt, E, -1) + side(CX, floors, dt, E, 1)[::-1]), 'pf')
-    # the canopy, cantilevered past the pavilion, and the pavilion's glass under it
-    p.path(rect(494, CT, 222, 4) + f'M516 {n(G)}V{n(CT + 4)}M684 {n(CT + 4)}V{n(G)}', '')
-    # the slabs: a balcony's edge each floor; the glass a step behind it, and two mullions dividing it in thirds
-    p.path(''.join(hline(CX - hw(y) - E, CX + hw(y) + E, y) for y in floors[1:-1]), 'dt')
-    p.path(poly(side(CX, floors, dt, 0, -1)) + poly(side(CX, floors, dt, 0, 1))
-           + poly(side(CX, floors[:-2], dt, 0, -1, frac=1 / 3)) + poly(side(CX, floors[:-2], dt, 0, 1, frac=1 / 3)), 'dt')
-    # the crown: a penthouse of glass under a raked blade, which reaches out over the east side
-    W = hw(TOP)
-    BL, BR_ = (CX - W - 8, TOP - 8), (CX + W + 26, TOP - 30)
-    def under(x):
-        return BL[1] + (BR_[1] - BL[1]) * (x - BL[0]) / (BR_[0] - BL[0])
-    p.path(f'M{n(BL[0])} {n(BL[1])}L{n(BR_[0])} {n(BR_[1])}'
-           f'Q{n((BL[0] + BR_[0]) / 2 + 6)} {n((BL[1] + BR_[1]) / 2 - 9)} {n(BL[0])} {n(BL[1])}Z')
-    p.path(''.join(vline(CX + f * (W - 4), TOP, under(CX + f * (W - 4))) for f in (-1, -.6, -.2, .2, .6, 1)), 'dt')
-    # the pavilion: its mullions, a screen of slats on the west, the door in the middle
-    pv = [vline(x, CT + 4, G) for x in range(532, 684, 16)] + [hline(516, 684, CT + 12)]
-    pv += [vline(x, CT + 12, G) for x in range(519, 548, 4)]
-    pv += [rect(CX - 9, CT + 14, 18, G - CT - 14), vline(CX, CT + 14, G)]
-    p.path(''.join(pv), 'dt')
-    # the level rule on the west: a tick a floor, longer every fifth; its bronze length is the floors sold
-    RX = 532.5
-    lr = [vline(RX, CT, TOP)] + [hline(RX - (6 if k % 5 == 0 else 3), RX, y) for k, y in enumerate(floors)]
+    X = lambda x: CX + x * TS_
+    Y = lambda y: G - y * TS_
+    # the silhouette first: podium, the glass envelope with its terraces, the crown's screen
+    p.path(tower_outline(TS_, X, Y), 'pf')
+    t = tower_paths(TS_, X, Y, detail=False)
+    # the slabs, each a terrace's edge, and the glass between them
+    p.path(t['slab'] + t['glass'], 'dt')
+    # the crown: the louvred screen, tallest over the bay
+    p.path(t['crown'])
+    p.path(tower_paths(TS_, X, Y)['louvre'], 'dt')
+    # the sales pavilion at the foot, west of the tower, under its long canopy
+    pv = [rect(456, 266.5, 92, 3), f'M462 {n(G)}V269.5M542 269.5V{n(G)}']
+    p.path(''.join(pv))
+    p.path(''.join(vline(x, 269.5, G) for x in range(474, 542, 12)) + rect(495, 276.5, 14, G - 276.5), 'dt')
+    # the level rule on the east: a tick a level, longer every fifth; its bronze bracket is release one, sold out
+    RX = X(8.4)
+    lr = [vline(RX, Y(0), Y(FLOORS))] + [hline(RX, RX + (6 if k % 5 == 0 else 3), Y(k)) for k in range(FLOORS + 1)]
     p.path(''.join(lr), 'dt')
-    sy = CT - sold * FH
-    p.path(f'M{n(RX + 2.5)} {n(CT)}V{n(sy)}M{n(RX)} {n(sy)}H{n(RX + 5)}M{n(RX)} {n(CT)}H{n(RX + 5)}', 'br')
-    # the floors sold, in bronze, from the canopy up, between the glass on either side
-    up = floors[:sold + 1]
-    p.fill(poly(side(CX, up, dt, 0, -1) + side(CX, up, dt, 0, 1)[::-1], True), 'b')
+    a, b = RELEASES[0]
+    p.path(f'M{n(RX - 5)} {n(Y(a))}H{n(RX - 2.5)}V{n(Y(b + 1))}H{n(RX - 5)}', 'br')
+    # the residences under contract, in bronze, each in its place: the weekly report's thirty, in the stacking plan's order
+    cells = []
+    for k in range(RES0, RES1):
+        for s_ in (0, 1):
+            if sold(k, s_, SIGNED):
+                x, y, w_, h = cell(k, s_, X, Y, inset=0.35)
+                cells.append(rect(x, y, w_, h))
+    p.fill(''.join(cells), 'b')
     return p.out
 
 
@@ -250,15 +272,30 @@ def door():
     CT, CB = 150.5, 158.5                           # the canopy, top and soffit: a lobby two storeys high
     FL = 282.5                                      # the lobby's floor, two steps up from the pavement
     TOPB = 59                                       # the bay's top: the tower runs on past it, out of the picture
-    dt = 1 / FLOORS
-    ys = [CT - 6 * S * k for k in range(9) if CT - 6 * S * k > TOPB] + [TOPB]
-    # the silhouette: the tower's balcony edges, up and out of the bay, then the canopy, its one column, the lobby's ends
-    west, east = side(CX, ys, dt, E, -1, S), side(CX, ys, dt, E, 1, S)
+    # the tower above the canopy, at this bay's scale: level 4 up, until the bay's top cuts it
+    U = TS_ * S
+    Yd = lambda y: CT - (y - PODIUM) * U
+    Xd = lambda x: CX + x * U
+    west, east = [], []
+    slabs, glass = [], []
+    for k in range(PODIUM, FLOORS):
+        if Yd(k) <= TOPB:
+            break
+        (slo, shi), (glo, ghi) = EL.slab[k], EL.glass[k]
+        y0, y1, y2 = Yd(k), max(Yd(k + 0.16), TOPB), max(Yd(k + 1), TOPB)
+        west += [(Xd(slo), y0), (Xd(slo), y1), (Xd(glo), y1), (Xd(glo), y2)]
+        east += [(Xd(shi), y0), (Xd(shi), y1), (Xd(ghi), y1), (Xd(ghi), y2)]
+        if k > PODIUM:
+            slabs.append(hline(Xd(slo), Xd(shi), y0))
+        if y1 > TOPB:
+            slabs.append(hline(Xd(slo), Xd(shi), y1))
+            # the glass: a mullion at each quarter; the middle one is the line between the two residences
+            glass.append(''.join(vline(Xd(glo + (ghi - glo) * f_), y1, y2) for f_ in (1 / 4, 1 / 2, 3 / 4)))
+    # the silhouette: the terraces' edges and the glass set back above each, up and out of the bay, then the canopy,
+    # its one column, the lobby's ends
     p.path(poly(west) + poly(east), 'pf')
     p.path(rect(836, CT, 312, CB - CT) + vline(1138.5, CB, G) + f'M862 {n(G)}V{n(CB)}M1123 {n(CB)}V{n(G)}', 'pf')
-    # the tower's slabs, its glass and mullions
-    p.path(''.join(hline(a[0], b[0], a[1]) for a, b in zip(west[1:-1], east[1:-1]))
-           + ''.join(poly(side(CX, ys, dt, 0, sg, S, frac)) for sg in (-1, 1) for frac in (1, 1 / 3)), 'dt')
+    p.path(''.join(slabs) + ''.join(glass), 'dt')
     # the lobby's front: a transom, mullions, a screen of slats either side, the canopy's soffit
     TR, DT = 176.5, 194.5                           # the transom, the doors' head
     pv = [hline(862, 1123, TR), hline(840, 1144, CB - 1), hline(862, 1123, FL)]

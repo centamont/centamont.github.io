@@ -8,7 +8,8 @@ step (construction) takes a double frame, as it takes the most time. Three pens,
 (the ground and what stands), "ob" object (the planned building, the crane, the rule), "dt" detail (floors, mullions,
 the street behind, the crane's lattice, the hatch). Hidden line is what is planned; continuous is what stands. Bronze
 marks only what is committed: the residences under contract, each in its place in the stacking plan, sold off the plan
-before they are built, upper floors first; the ones still ivory at the end are the sponsor's. Ticks on the rule are
+before they are built, release one on the middle floors first; the ones still ivory at the end are the sponsor's. The
+building is the tower on the home page (34 levels, 62 residences), drawn from tools/building.py. Ticks on the rule are
 weekly reports, in the step the list gives them. On a phone the street runs sideways under the finger, a frame at a time.
 
   New York        1 offering plan drafted; 2 accepted, sales open; 3 fifteen percent under contract, plan effective,
@@ -21,17 +22,19 @@ weekly reports, in the step the list gives them. On a phone the street runs side
 """
 import random
 import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / 'tools'))
+# the tower is the one on the home page, drawn from the same port of _src/model.js the report and developer pages use
+from building import EL, FLOORS, PODIUM, RES0, RES1, RANK, SLAB, outline as tower_outline, tower_paths, cell  # noqa: E402
 
-FLOOR = 5           # one floor, in drawing units
 GROUND = 140
-LEVELS = 18         # floors 1 and 2 are the podium (lobby and amenities, not sold); 3 to 18 hold three residences each
-L, R = 49, 79       # the shaft, about x = 64
-PL, PR = 43, 85     # the podium
+S = 2.85            # one level, in drawing units: 34 levels and the crown's screen stand about as tall as the old 18
+CX = 64             # the tower's axis in a frame, before the frame's own offset
 W1 = 128            # a frame's width; a double frame is twice it
-UNITS = [(f, u) for f in range(3, LEVELS + 1) for u in range(3)]
+UNITS = [(k, s) for k in range(RES0, RES1) for s in (0, 1)]   # levels 4 to 34, bay side and city side: 62 residences
 
 
 def n(v):
@@ -39,42 +42,44 @@ def n(v):
     return '0' if s == '-0' else s
 
 
+def X(x):
+    return CX + x * S
+
+
+def Y(y):
+    return GROUND - y * S
+
+
 def top(k):
-    return GROUND - FLOOR * k
+    return Y(k)
 
 
-def outline(k):
-    """The building's edge up to floor k (with the crown once it is whole), as one path open at the ground."""
-    y = top(min(k, LEVELS))
-    if k <= 2:
-        return f'M{PL} {GROUND}V{n(y)}H{PR}V{GROUND}'
-    d = f'M{PL} {GROUND}V{top(2)}H{L}V{n(y)}'
-    if k >= LEVELS:
-        d += f'H53V42H55V34H73V42H75V{n(y)}'
-    return d + f'H{R}V{top(2)}H{PR}V{GROUND}'
+def outline(k, ribbed=True):
+    """The tower's edge up to level k (with the crown once it is whole), as one path open at the ground."""
+    return tower_outline(S, X, Y, k, ribbed=ribbed)
 
 
 def floors(k0, k1):
-    d = ''
-    for k in range(k0 + 1, k1):
-        w = (PL, PR) if k <= 2 else (L, R)
-        d += f'M{w[0]} {top(k)}H{w[1]}'
+    """The slab lines of levels k0 to k1 (exclusive), and the line between the two sides above the podium."""
+    d = ''.join(f'M{n(X(EL.slab[k][0]))} {n(Y(k))}H{n(X(EL.slab[k][1]))}' for k in range(max(k0, 0), min(k1, FLOORS + 1)))
+    a, b = max(k0, PODIUM), min(k1 - 1, FLOORS)
+    if b > a:
+        d += f'M{n(X(EL.mid))} {n(Y(a))}V{n(Y(b))}'
     return d
 
 
 def order(m):
-    """The order the residences go under contract: upper floors and corners first, with some chance in it, the same
-    order at every step, so a residence once sold stays sold."""
-    rnd = random.Random(m)
-    score = {fu: fu[0] / LEVELS * .7 + (.12 if fu[1] != 1 else 0) + rnd.random() * .45 for fu in UNITS}
-    return sorted(UNITS, key=lambda fu: -score[fu])
+    """The order the residences go under contract: the home tower's stacking plan (model.js RANK), release one on the
+    middle floors first, then the upper floors, the lower floors last. The same at every step and in every market, so
+    a residence once sold stays sold."""
+    return sorted(UNITS, key=lambda ks: RANK[ks[0] * 2 + ks[1]])
 
 
 def sold(m, share):
     d = ''
-    for f, u in order(m)[:round(share * len(UNITS))]:
-        x = L + u * 10
-        d += f'M{n(x + .7)} {n(top(f) + .7)}h8.6v3.6h-8.6Z'
+    for k, s in order(m)[:round(share * len(UNITS))]:
+        x, y, w, h = cell(k, s, X, Y, inset=0.3)
+        d += f'M{n(x)} {n(y)}h{n(w)}v{n(h)}h{n(-w)}Z'
     return d
 
 
@@ -138,28 +143,32 @@ def frame(m, s, x0, width, blocks):
     dx = cx - 64
     o = [f'<path class="bk" d="{roofline(m, blocks, x0, x0 + width)}"/>']
     g = [crane(24)] if s.get('crane') else []
-    g += [f'<path class="ko" d="{outline(LEVELS)}Z"/>', f'<path class="hid" d="{outline(LEVELS)}"/>']
+    g += [f'<path class="ko" d="{outline(FLOORS)}Z"/>', f'<path class="hid" d="{outline(FLOORS, ribbed=False)}"/>']
     shell = s.get('shell', k)
     if s['share']:   # the planned floors, faint, so a residence under contract stands in its place
-        g.append(f'<path class="dt plan" d="{floors(max(shell, 2), LEVELS + 1)}M59 {top(max(shell, 2))}V{top(LEVELS)}M69 {top(max(shell, 2))}V{top(LEVELS)}"/>')
+        g.append(f'<path class="dt plan" d="{floors(max(shell, PODIUM), FLOORS + 1)}"/>')
     if k:
         g.append(f'<path class="ko" d="{outline(k)}Z"/>')
-        g.append(f'<path class="dt" d="{floors(0, shell)}M59 {top(2)}V{top(shell)}M69 {top(2)}V{top(shell)}"/>')
-        if shell < k:   # the top floors still an open frame: slabs and columns, no facade yet
-            g.append(f'<path class="dt" d="{floors(shell - 1, k)}M59 {top(shell)}V{top(k)}M69 {top(shell)}V{top(k)}"/>')
-        if k >= LEVELS:
-            g.append('<path class="dt" d="M53 42H75M61 34V42M67 34V42M57 133.5H71M58 133.5V140M70 133.5V140"/>')
+        g.append(f'<path class="dt" d="{floors(1, shell + 1)}"/>')
+        if shell < k:   # the top floors still an open frame: slabs and columns, no glass yet
+            cols = ''.join(f'M{n(X(c))} {n(Y(shell))}V{n(Y(k))}' for c in (-2.0, 0, 2.0))
+            g.append(f'<path class="dt" d="{floors(shell, k + 1)}{cols}"/>')
+        if k >= FLOORS:   # the crown's louvres (one in three, at this size), and the lobby's doors
+            g.append(f'<path class="dt" d="{"".join("M" + v for v in tower_paths(S, X, Y)["louvre"].split("M")[2::3])}M{n(X(-1.4))} {n(Y(0.9))}H{n(X(1.4))}M{n(X(-1.2))} {n(Y(0.9))}V{GROUND}M{n(X(1.2))} {n(Y(0.9))}V{GROUND}"/>')
     if s['share']:
         g.append(f'<path class="sold" d="{sold(m, s["share"])}"/>')
     if k:
-        g.append(f'<path class="pr" d="{outline(k)}"/>')
+        g.append(f'<path class="pr" d="{outline(k, ribbed=False)}"/>')   # the envelope; the slabs carry the terraces
+    lo, hi = X(EL.slab[0][0]), X(EL.slab[0][1])
     if s.get('found'):   # the foundations, poured below grade
-        g.append(f'<path class="ko" d="M{PL} {GROUND}V148H{PR}V{GROUND}Z"/><path class="pr" d="M{PL} {GROUND}V148H{PR}V{GROUND}"/>')
-        g.append(f'<path class="dt" d="M{PL} 144H{PR}M{L} {GROUND}V148M{R} {GROUND}V148"/>')
+        g.append(f'<path class="ko" d="M{n(lo)} {GROUND}V148H{n(hi)}V{GROUND}Z"/><path class="pr" d="M{n(lo)} {GROUND}V148H{n(hi)}V{GROUND}"/>')
+        g.append(f'<path class="dt" d="M{n(lo)} 144H{n(hi)}M{n(X(-3))} {GROUND}V148M{n(X(3))} {GROUND}V148"/>')
     if s.get('mark'):
+        R = X(max(hi for _, hi in EL.slab[PODIUM:])) + 1
         low = top(min(f for f, u in order(m)[:round(s['share'] * len(UNITS))]))
-        g.append(f'<path class="dt" d="M{R + 1} {low}H{R + 5}V{top(LEVELS)}H{R + 8}"/>'
-                 f'<text class="thr" x="{R + 10}" y="{top(LEVELS) + 4}">{s["mark"]}</text>')
+        hi_k = top(max(f for f, u in order(m)[:round(s['share'] * len(UNITS))]) + 1)
+        g.append(f'<path class="dt" d="M{n(R + 1)} {n(low)}H{n(R + 5)}V{n(hi_k)}H{n(R + 1)}"/>'
+                 f'<text class="thr" x="{n(R + 8)}" y="{n((low + hi_k) / 2 + 4)}">{s["mark"]}</text>')
     o.append(f'<g transform="translate({n(dx)} 0)">{"".join(g)}</g>')
     hat = ''
     for x in range(-((x0 + 4) % 12) + 2 - 12, width + 12, 12):
@@ -180,21 +189,21 @@ STEPS = {
         dict(built=0, share=0),
         dict(built=0, share=.06),
         dict(built=0, share=.15, found=True, mark='15%'),
-        dict(built=12, shell=10, share=.6, crane=True, weeks=True, wide=True),
-        dict(built=18, share=.92, last=True),
+        dict(built=23, shell=19, share=.6, crane=True, weeks=True, wide=True),
+        dict(built=34, share=.92, last=True),
     ],
     'fl': [
         dict(built=0, share=0),
         dict(built=0, share=.3),
-        dict(built=11, shell=9, share=.7, crane=True, weeks=True, wide=True),
-        dict(built=18, share=.9),
-        dict(built=18, share=1, last=True),
+        dict(built=21, shell=17, share=.7, crane=True, weeks=True, wide=True),
+        dict(built=34, share=.9),
+        dict(built=34, share=1, last=True),
     ],
     'tx': [
         dict(built=0, share=0),
         dict(built=0, share=.2),
-        dict(built=11, shell=9, share=.65, crane=True, weeks=True, wide=True),
-        dict(built=18, share=.9, last=True),
+        dict(built=21, shell=17, share=.65, crane=True, weeks=True, wide=True),
+        dict(built=34, share=.9, last=True),
     ],
 }
 

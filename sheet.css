@@ -217,6 +217,8 @@
   .ps-table :is(th,td){border:0;padding:0}
   .ps-table tbody th{grid-column:1/-1;text-align:left}
   .ps-table td:nth-child(2)::after{content:" sq ft";content:" sq ft" / ""}
+  :lang(es) .ps-table td:nth-child(2)::after{content:" pies²";content:" pies²" / ""}
+  :lang(pt) .ps-table td:nth-child(2)::after{content:" pés²";content:" pés²" / ""}
   .ps-table td:last-child{font-size:20px}
 }
 @media (max-width:900px){.rp-head,.rp-figs{grid-template-columns:repeat(2,minmax(0,1fr))}.rp-ledger{grid-template-columns:repeat(2,minmax(0,1fr))}.rp-ledger > div:nth-child(3){padding-left:0;border-left:0}.rp-ledger > div:nth-child(2n){padding-right:0}.rp-ledger > div:nth-child(n+3){margin-top:24px}.rp-head > div:nth-child(3){border-left:0}.rp-head > div:nth-child(n+3){border-top:1px solid var(--rule)}.rp-figs > div:nth-child(3){padding-left:0;border-left:0}.rp-figs > div:nth-child(2n){padding-right:0}.rp-figs > div:nth-child(n+3){margin-top:24px}.rp-grid2{grid-template-columns:1fr}}
