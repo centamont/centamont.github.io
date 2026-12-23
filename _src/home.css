@@ -1,69 +1,581 @@
-/* Styles only the home pages use (index.html, es/index.html, pt/index.html). They load site.css and practice.css
-   first, then this file, so a rule here wins a tie with one in either. Every other page skips it. A rule belongs here only if
-   nothing outside the home pages uses its elements; when in doubt, keep it in site.css.
 
-   The home, from December 2026: one photograph, then one instrument. The first screen is the tower itself, full bleed, in
-   the light of this hour; below it the page turns to the sheet and measures the same tower's sale week by week, then says
-   what changes on Monday, where we work, who answers and how to write. Six places, about nine screens on a desktop. */
 
-/* ---- The first screen: the photograph, full bleed */
-/* The hero rises over the paper's grain (site.css body::after, z-index 5), as every photograph on the site does: the grain is
-   the sheet's, never the picture's. The header stands clear over it at the top (site.css), so the picture runs to the top
-   of the screen. */
-.hero{position:relative;z-index:6;min-height:100svh;display:flex;align-items:flex-end;overflow:hidden;background:rgb(var(--hero-rgb));color:var(--ivory);isolation:isolate}
-/* the still is placed by its tower: a little left of a third across, its crown a margin under the header and the bay at the
-   foot. It settles once, from a touch nearer, as the page opens. */
-.hero-still{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:27% 4%;max-width:none}
-@media (prefers-reduced-motion:no-preference){html:not([data-motion="off"]) .hero-still{animation:hero-settle 2.6s cubic-bezier(.2,.7,.1,1) both}}
-@keyframes hero-settle{from{transform:scale(1.04)}}
-/* the hero's own ink over the picture: under the header, so the bar's type reads on the sky, and from the foot, so the copy
-   reads on the bay; on a wide screen a little more on the right, where the evening sun stands behind the words */
-.hero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:
-  linear-gradient(180deg,rgba(var(--hero-rgb),.55) 0,rgba(var(--hero-rgb),0) 16%),
-  linear-gradient(0deg,rgba(var(--hero-rgb),.9) 0,rgba(var(--hero-rgb),.5) 24%,rgba(var(--hero-rgb),0) 48%),
-  radial-gradient(ellipse 46% 42% at 70% 64%,rgba(var(--hero-rgb),.5),rgba(var(--hero-rgb),0) 100%)}
-.hero[data-still="night"]::before{background:
-  linear-gradient(180deg,rgba(var(--hero-rgb),.5) 0,rgba(var(--hero-rgb),0) 18%),
-  linear-gradient(0deg,rgba(var(--hero-rgb),.9) 0,rgba(var(--hero-rgb),.5) 30%,rgba(var(--hero-rgb),0) 58%)}
-.hero > .wrap{position:relative;width:100%;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:clamp(24px,3vw,48px);padding-block:calc(var(--hdr) + 120px) clamp(44px,9vh,96px);transform:none;translate:none;opacity:1}
-.hero > .wrap > *{grid-column:2}
-.hero h1{max-width:none;font-size:clamp(52px,min(7.2vw,12.2vh),124px);line-height:.94;letter-spacing:-.02em;text-wrap:balance;text-shadow:0 1px 32px rgba(var(--hero-rgb),.35)}
-.hero .lede{margin-top:clamp(20px,3vh,30px);max-width:30em;font-size:var(--t-intro);line-height:1.6;color:var(--hero-lede);text-shadow:0 1px 18px rgba(var(--hero-rgb),.5)}
-.hero .row{margin-top:clamp(24px,4vh,36px);display:flex;flex-wrap:wrap;align-items:center;gap:16px 32px}
-.hero .row .aside{color:var(--ivory);font-weight:500}
-/* the caption is the picture's, set on it: one quiet line in the upper corner, the place first */
-.hero-cap{position:absolute;z-index:1;top:calc(var(--hdr) + 32px);right:var(--gutter);margin:0;max-width:16em;text-align:right;font-size:14px;line-height:1.45;color:rgba(var(--ivory-rgb),.8)}
-/* site.css's older hero (the drawing and its plate) leaves nothing behind here: no scroll lift, no veil */
-.hero > *{translate:none;opacity:1}
-@media (min-width:1600px){.hero > .wrap{max-width:calc(var(--max) + var(--wide) * .6 + 2 * var(--gutter))}}
-/* A short laptop window (1280 x 720, 1366 x 657): the headline steps down so the button stands whole above the fold */
-@media (min-width:821px) and (max-height:760px){.hero h1{font-size:clamp(48px,min(6.6vw,11vh),96px)}.hero > .wrap{padding-bottom:36px}.hero .row{margin-top:22px}}
-/* A tablet or a phone held upright: the picture keeps the upper part of the screen, the tower a third across, and the copy
-   stands across the full measure under it, on the bay, which the ink deepens toward the foot */
+/* its pens: the ground line and the outer silhouette in the profile pen, the cornice and the marks in the object pen, the
+   bays in the detail pen, the earth in hatch at half strength (each kept to its screen width through --fu) */
+/* the bays' drawings (tools/facade.py): cut walls and the solid marks in ink, bronze where it marks what is priced or
+   sold and the light at the door, a line of bronze for the floors sold on the level rule */
+.facade :is(.w,.k){fill:currentColor;stroke:none}
+
+/* Each bay draws itself line by line, profile first; its walls and its bronze come in once their outlines stand */
+.js .facade:not(.in) :is(.w,.k,.b){opacity:0}
+.js .facade.in :is(.w,.k,.b){animation:facade-b .9s var(--ease) calc(var(--i,0) * 60ms + .6s) backwards}
+@keyframes facade-b{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.js .facade:not(.in) :is(.w,.k){opacity:1}.js .facade.in :is(.w,.k,.b){animation:none}}
+:root[data-motion="off"] .facade:not(.in) :is(.w,.k){opacity:1}
+:root[data-motion="off"] .facade.in :is(.w,.k,.b){animation:none}
+
+/* A practice in hand lights its bay, a wash of bronze over the bay and its bronze at full strength */
+.practices:has(.pr:nth-of-type(1):focus-within) :is(.lt:nth-of-type(1),g:nth-of-type(1) .b),
+.practices:has(.pr:nth-of-type(2):focus-within) :is(.lt:nth-of-type(2),g:nth-of-type(2) .b),
+.practices:has(.pr:nth-of-type(3):focus-within) :is(.lt:nth-of-type(3),g:nth-of-type(3) .b){opacity:var(--lit,1)}
+@media (hover:hover) and (pointer:fine){
+  .practices:has(.pr:nth-of-type(1):hover) :is(.lt:nth-of-type(1),g:nth-of-type(1) .b),
+  .practices:has(.pr:nth-of-type(2):hover) :is(.lt:nth-of-type(2),g:nth-of-type(2) .b),
+  .practices:has(.pr:nth-of-type(3):hover) :is(.lt:nth-of-type(3),g:nth-of-type(3) .b){opacity:var(--lit,1)}
+}
+/* Where the practices stack (a tablet and a phone) each numeral stands at the head of its line, in the margin beside
+   its heading, at the heading's baseline: the display face at 20px (in the label face a roman numeral would read as a row
+   of bars), in bronze as on a desktop */
 @media (max-width:820px){
-  .hero-still{object-position:30% 0}
-  .hero::before{background:
-    linear-gradient(180deg,rgba(var(--hero-rgb),.6) 0,rgba(var(--hero-rgb),0) 16%),
-    linear-gradient(0deg,rgba(var(--hero-rgb),.97) 0,rgba(var(--hero-rgb),.86) 46%,rgba(var(--hero-rgb),.5) 60%,rgba(var(--hero-rgb),0) 78%)}
-  .hero > .wrap{grid-template-columns:1fr;padding-block:calc(var(--hdr) + 24svh) calc(24px + env(safe-area-inset-bottom))}
-  .hero > .wrap > *{grid-column:1}
-  .hero h1{font-size:var(--t-hero);line-height:.96}
-  .hero .lede{font-size:16px;line-height:1.55;margin-top:16px}
-  .hero .row{margin-top:22px}
-  .hero-cap{top:auto;bottom:calc(100% - var(--hdr) - 44px);font-size:13px;max-width:none}
-}
-@media (max-width:520px){.hero .row{display:grid;grid-template-columns:1fr;gap:14px}.hero .row .aside{justify-self:start}}
-@media (max-width:820px) and (max-height:700px){.hero h1{font-size:36px}.hero .lede{font-size:15px;margin-top:12px}.hero .row{margin-top:16px}.hero > .wrap{padding-top:calc(var(--hdr) + 16svh)}}
-/* a phone on its side: the copy beside the tower, as on a desktop, closed up */
-@media (max-width:1040px) and (max-height:500px) and (orientation:landscape){
-  .hero > .wrap{grid-template-columns:minmax(0,4fr) minmax(0,7fr);padding-block:calc(var(--hdr) + 24px) 20px}
-  .hero > .wrap > *{grid-column:2}
-  .hero h1{font-size:clamp(30px,5.4vw,44px)}
-  .hero .lede{font-size:16px;margin-top:12px}
-  .hero .row{margin-top:14px;display:flex}
-  .hero-cap{display:none}
+  /* at this width the dentils would run together into one dark band, and the earth wants half its marks */
+  .facade :is(.dent,.hatch.alt){display:none}
+  .practices .pr:is(:focus-within,:hover) .num{font-style:normal}
 }
 
+/* People */
+/* the lead line stands alone in the wider left column, ending well short of the crack's vein, which runs down the
+   measure's last few percent to the foot */
+
+.handle svg{width:.5em;height:auto;color:var(--accent);translate:0 .12em;transition:transform .6s var(--ease)}
+.handle:focus-visible svg{transform:translateX(.12em)}
+@media (hover:hover) and (pointer:fine){.handle:hover svg{transform:translateX(.12em)}}
+html.intro-on .curtain:not(.split-on) ~ main .hero:not(.lit) h1 .ln > span{transform:translateY(112%)}
+/* The rest of the hero is already painted under the curtain (it counts for first paint); it only settles. */
+html.intro-on .curtain:not(.split-on) ~ main .hero:not(.lit) :is(.lede,.row,.proof,.coords){transform:translateY(14px)}
+/* The whole parting runs on the stylesheet's clock from the moment the stone splits: the halves part 0.08 s later, the
+   two halves of the count fade by 0.32 s, and only then, while the halves are still parting, does the headline rise line
+   by line from 0.32 s, so it rises in the open and never beside a half of the count; the lede, buttons and survey note
+   settle with it (when the intro is skipped, the headline rises at once and 0.1 s after), so a page still busy starting
+   up never holds any of it back */
+html.intro-on .curtain.split-on:not(.fast) ~ main .hero:not(.lit) h1 .ln > span{transition:transform .72s var(--ease-display) .32s}
+html.intro-on .curtain.split-on:not(.fast) ~ main .hero:not(.lit) h1 .ln:nth-child(2) > span{transition-delay:.365s}
+html.intro-on .curtain.split-on:not(.fast) ~ main .hero:not(.lit) h1 .ln:nth-child(3) > span{transition-delay:.41s}
+html.intro-on .curtain.split-on:not(.fast) ~ main .hero:not(.lit) :is(.lede,.row,.proof,.coords){transition:transform .9s var(--ease-display) .44s}
+html.intro-on .curtain.fast ~ main .hero:not(.lit) h1 .ln > span{transition-delay:.1s}
+html.intro-on .curtain.fast ~ main .hero:not(.lit) h1 .ln:nth-child(2) > span{transition-delay:.19s}
+html.intro-on .curtain.fast ~ main .hero:not(.lit) h1 .ln:nth-child(3) > span{transition-delay:.28s}
+html.intro-on .curtain.fast ~ main .hero:not(.lit) :is(.lede,.row,.proof,.coords){transition-delay:.4s}
+
+.hero .coords b{font-weight:500;color:var(--bronze-300)}
+.hero .coords span:empty{display:none}
+
+.hero .coords .cap{display:block;border:0;padding:0;font-size:inherit;color:inherit}
+
+/* Text enlarged on its own stacks the hero as a phone does (the page script sets .stack): the tower above, the copy below */
+.hero.stack canvas{height:63svh;bottom:auto}
+
+.hero.stack .wrap{padding-top:calc(clamp(46svh,100svh - 416px,56svh) - var(--rise,0px))}
+.hero.stack h1{max-width:none}
+
+html.intro-on .hero:not(.lit) h1 .ln > span{animation:hero-failsafe 0s 4s forwards}
+@keyframes hero-failsafe{to{transform:none}}
+
+.curtain.split-on .half .in{opacity:0;transition:opacity .12s cubic-bezier(.5,0,.75,0) .2s}
+
+.curtain .in{position:relative;display:grid;justify-items:center;gap:22px}
+.curtain .half .in{position:absolute;top:0;bottom:0;left:0;width:calc(100% / .502);align-content:center}
+.curtain .half.r .in{left:auto;right:0}
+/* (the copies wait, hidden, through the hold, so the struck count is never drawn twice) */
+.curtain:not(.split-on) .half .in,.curtain.split-on > .in{visibility:hidden}
+.curtain.fast .half .in{transition-delay:0s}
+.curtain .n{font-family:var(--display);font-weight:300;font-size:clamp(64px,10vw,120px);line-height:.8;letter-spacing:.02em}
+.curtain .bar{width:min(240px,50vw);height:1px;background:rgba(var(--ivory-rgb),.18);position:relative;overflow:hidden}
+.curtain .bar i{position:absolute;inset:0;background:var(--bronze-500);transform-origin:left;transform:scaleX(0)}
+/* The count is the stylesheet's, so nothing the page does while it starts can hold it or make it leap: each digit is a
+   strip (0 to 9, the ones ten times over) moved row by row by the compositor, on the same ease-out as the bar under it,
+   from 001 at the first paint to 100 at 0.48 s; the bar fills by 0.58 s, and the page script takes it from there (.struck
+   sets the hundredth blow at once, for a skip and for the halves' copies). */
+.curtain .n .d{display:inline-block;height:.8em;overflow:hidden;vertical-align:top}
+.curtain .n .d::before{display:block;white-space:pre;animation:.58s steps(1,end) both}
+.curtain .n .h::before{content:"0\A 1";animation-name:cm-h}
+.curtain .n .t::before{content:"0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9\A 0";animation-name:cm-t}
+
+.curtain .bar i{animation:cm-bar .58s cubic-bezier(.33,1,.68,1) both}
+.curtain.struck .n .d::before,.curtain.struck .bar i{animation:none}
+.curtain.struck .n .h::before{transform:translateY(-.8em)}.curtain.struck .n .t::before{transform:translateY(-8em)}.curtain.struck .bar i{transform:none}
+@keyframes cm-h{82.9%,to{transform:translateY(-.8em)}}
+@keyframes cm-t{3.27%{transform:translateY(-.8em)}6.98%{transform:translateY(-1.6em)}11%{transform:translateY(-2.4em)}15.42%{transform:translateY(-3.2em)}20.37%{transform:translateY(-4em)}26.01%{transform:translateY(-4.8em)}32.69%{transform:translateY(-5.6em)}41.04%{transform:translateY(-6.4em)}52.82%{transform:translateY(-7.2em)}82.9%,to{transform:translateY(-8em)}}
+@keyframes cm-bar{from{transform:scaleX(0)}to{transform:none}}
+/* the drawn wordmark, the same outlines as the header's */
+.curtain .w{display:block;height:11px;width:auto;overflow:visible;color:rgba(var(--ivory-rgb),.72)}
+
+/* The name, cut line by line */
+.cv-txt{display:grid;gap:22px}
+.cv-txt > p{color:var(--muted)}
+.cv-fig{margin-bottom:calc(var(--cv-rh,0px) + 22px)}
+
+/* the peek's one ring, pulsed on the price slider's thumb */
+
+.cv-fig svg{display:block;width:100%;height:auto}
+/* its caption strip: the disclosure on the left and, beside a wide figure, the key on the right, under one rule */
+.cv-fig figcaption{font-size:15px;line-height:1.5;color:var(--faint);text-wrap:pretty;border-top:1px solid var(--rule);padding-top:10px}
+.cv-fig > *{grid-column:1 / -1}
+.cv-fig > figcaption{grid-column:1;order:1}
+.cv-fig > .cv-key{grid-column:2;order:1;flex-direction:column;align-items:flex-start;gap:2px;border-top:1px solid var(--rule);padding:12px 0 0 28px;font-weight:500;line-height:1.5}
+/* where the figure is too narrow for the sentence and the key side by side, the key returns above the caption */
+.cv-fig{container-type:inline-size}
+@container (max-width:559px){.cv-fig > :is(figcaption,.cv-key){grid-column:1 / -1}.cv-fig > .cv-key{order:0;flex-direction:row;gap:6px 22px;border-top:0;padding:0;font-weight:400}}
+.js .cv-fig:not(.in) .cv-line{stroke-dasharray:1400;stroke-dashoffset:1400}
+.cv-fig.in .cv-line{stroke-dasharray:1400;stroke-dashoffset:0;transition:stroke-dashoffset 1.6s var(--ease-ink)}
+@media (max-width:900px) and (orientation:portrait),(max-width:900px) and (min-height:501px),(max-width:479px){.cv-txt{display:contents}.cv-fig{position:relative;top:auto;margin-bottom:0}.cv-fig figcaption{order:-1;margin-bottom:6px}
+}
+/* (there, the strip with its disclosure reads first, above the plot, and the key follows the plot in a row) */
+@media (max-width:900px) and (orientation:portrait),(max-width:900px) and (min-height:501px),(max-width:479px){.cv-fig{grid-template-columns:minmax(0,1fr)}.cv-fig > :is(figcaption,.cv-key){grid-column:1 / -1}.cv-fig > .cv-key{order:0;flex-direction:row;gap:6px 22px;border-top:0;padding-top:0;font-weight:400}}
+.cv-txt h3{font-size:var(--t-head);max-width:14ch}
+@media (min-width:480px) and (max-width:900px) and (max-height:500px) and (orientation:landscape){.cv-fig{top:calc(var(--hdr) + 8px);margin-bottom:0;transition:top 300ms var(--ease-out)}
+}
+@media (min-width:480px) and (max-width:1040px) and (max-height:500px) and (orientation:landscape){
+  .cv-txt{display:contents}
+  .cv-txt h3{grid-area:1 / 1;position:sticky;top:var(--hdr);z-index:1;max-width:none;padding:var(--cvt) 0 8px;margin:calc(-1 * var(--cvt)) 0 12px;background:var(--bg);transition:top 300ms var(--ease-out)}
+  .cv-txt h3::after{content:"";position:absolute;left:0;right:0;top:100%;height:32px;background:linear-gradient(var(--bg),color-mix(in srgb,var(--bg) 88%,transparent) 30%,color-mix(in srgb,var(--bg) 45%,transparent) 65%,transparent);pointer-events:none}
+  @supports (container-type:scroll-state){
+    .cv-txt h3{container-type:scroll-state;margin-bottom:0}
+    .cv-txt h3::after{opacity:0;transition:opacity var(--t-ui) var(--ease-out)}
+    @container scroll-state(stuck:top){.cv-txt h3::after{opacity:1}}
+  }
+  .cv-txt > p{grid-area:2 / 1}
+}
+
+.cv-key li{display:flex;align-items:center;gap:8px}
+.cv-key i{display:inline-block;width:22px;height:0;border-top:2px solid var(--sold-line)}
+.cv-key .k-par{border-top:1px dashed var(--fg);opacity:.6}
+.cv-key li[hidden]{display:none}
+
+/* A practice row is one target: the numeral leans and steps in, and its bay of the facade takes the light */
+/* while a market is lit, the other rows step back a tone (their headings to muted, their words and status to faint), still
+   AA, rather than fading out; the open market's bronze status stays bronze, since bronze never answers a hover */
+.chart .lv :is(h3,p,.when){transition:color .4s var(--ease)}
+/* Reading the curve: a hairline and the month under the pointer */
+.cv-fig svg{cursor:crosshair}
+@media print{
+  /* printed while the first-visit intro plays, the page prints as it stands once the curtain has parted */
+  html.intro-on .hero :is(.lede,.row,.proof){transform:none!important}
+  
+  .js .facade :is(.w,.k,.b){animation:none!important}.js .facade :is(.w,.k){opacity:1!important}
+}
+@media print and (min-width:901px){.cv-fig{margin-bottom:0}
+}
+
+/* the answer's space below is padding, not margin, so it stays inside the panel that opens and closes */
+.faq details p{margin:0;padding-bottom:24px;max-width:58ch;font-size:18px;line-height:1.65;color:var(--muted)}
+/* An answer opens as the + turns, where the browser can size a panel to its content; elsewhere it simply appears */
+
+.faq details p{margin-left:var(--qn)}
+
+@media (min-width:821px){
+  
+  
+  .faq details p{padding-right:calc(28px + var(--qn-gap))}
+}
+.handle.press svg{transform:translateX(.12em);transition-duration:var(--t-press)}
+
+/* The score: the chapters open loud, the back matter reads quiet (the ink bands and the close keep their own) */
+#services,#developers,#markets{padding-top:clamp(72px,7.6vw,104px)}
+.intro{color:var(--muted);font-size:var(--t-intro);max-width:44ch}
+
+/* The building rises: the tower stands on the sheet itself, full height, bled to the page edge */
+.rise{--bleed:calc(max(0px,(100vw - var(--max)) / 2) + var(--gl));display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(32px,5vw,96px);margin-top:clamp(48px,7vw,96px)}
+@media (min-width:1181px){.rise{grid-template-columns:minmax(0,7fr) minmax(0,4fr)}}
+@media screen and (min-width:1041px),screen and (min-width:821px) and (min-height:501px){html.js .rise{grid-template-columns:repeat(12,minmax(0,1fr));column-gap:clamp(32px,6vw,96px)}
+}
+
+/* Under the sales count, a hairline meter of the residences sold, with the lender's pre-sale threshold marked as the curve below marks it */
+/* The home reads in one sitting: it carries the hero, the building that draws itself, the instrument, the private door,
+   the markets and the letter, and nothing twice. What the sections gave up in length they keep in pace, so the sheets
+   stand closer together here than on a page that is read rather than scrolled. */
+main > section{padding-block:clamp(60px,6.6vw,96px)}
+@media (max-width:820px){main > section{padding-block:clamp(52px,9vw,72px)}}
+
+/* the last step's words are a coda: a box of their own inside the runway (on a phone it simply stands in the step) */
+@media (max-width:820px){.rise{--bleed:0px;grid-template-columns:1fr;gap:0}
+
+}
+
+/* The specimen sheet: the report's own first page in small. Its finding in a line (41 of 88, one ahead of plan), the
+   stacking plan numbered as the report numbers it, the pace against the plan with the lender's threshold, and the key
+   with its counts. Every figure is the specimen report's. The chart keeps one shape at every width (300 by 176, weeks
+   0 to 30 across, residences 0 to 88 up) and its labels are text laid over it, so they stay their size as it grows. */
+.sp-pace > :is(span,i){position:absolute;white-space:nowrap}
+
+/* Contact: the page closes at display scale */
+.display{font-size:var(--t-display);text-wrap:balance;font-weight:300;letter-spacing:-.03em;line-height:.95;max-width:none}
+
+/* the intro, with the handle across from it as the second way in, then the letter (the handle again as one quiet line
+   beside its button) */
+.reach{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"intro handle";gap:12px clamp(32px,6vw,96px);align-items:end;margin-top:clamp(36px,4vw,56px)}
+.reach .intro{grid-area:intro;max-width:32em}
+.handle{grid-area:handle;justify-self:end;display:inline-flex;align-items:center;gap:.28em;font-family:var(--display);font-weight:300;font-size:clamp(34px,3.6vw,56px);line-height:1.1;letter-spacing:-.02em;color:var(--fg);padding-bottom:6px}
+@media (max-width:820px){.reach{grid-template-columns:1fr;grid-template-areas:"intro" "handle"}
+.handle{justify-self:start}
+}
+
+/* Hero: the model */
+.hero{position:relative;background:rgb(var(--hero-rgb));color:var(--ivory);overflow:hidden;min-height:100svh;display:grid;align-items:end;--line:var(--ivory);--sold:var(--bronze-500);--sold-line:var(--bronze-500);isolation:isolate}
+.hero.loupe{cursor:none}
+
+/* The scroll cue: one bronze hairline at the column's left edge, under the buttons, with the word beside its foot; a
+   short stroke runs down it three times as the page opens, then it stands still, and it goes as the page scrolls (--p).
+   Only where the hero has room under the copy. */
+@keyframes cue{0%{transform:translateY(-100%)}60%,100%{transform:translateY(100%)}}
+/* The veil under the copy: the hero's ink, full behind the headline and thinning evenly across the width, with no
+   curve of its own (an ellipse here drew a blob over the island's western palms at every width, and a band at 1440 x
+   1100); the photograph fades in on its own edge inside the veil's last third, and the tower's lit lobby and its
+   ground stand clear of it. */
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgb(var(--hero-rgb)) 0%,rgba(var(--hero-rgb),.97) 26%,rgba(var(--hero-rgb),.84) 38%,rgba(var(--hero-rgb),.46) 48%,rgba(var(--hero-rgb),.14) 56%,rgba(var(--hero-rgb),0) 64%)}
+/* While the photograph stands (the canvas carries data-still), the hero rises over the page's sheet (site.css: z-index 5),
+   so the paper's grain lies on the copy's ink and never on the photograph: the hero lays its own grain, the same tile,
+   over the veil's ink alone, thinning with it. A browser without :has() keeps the sheet over the whole hero. */
+.hero:has(#heroModel[data-still]){z-index:6}
+.hero:has(#heroModel[data-still])::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:url(grain.png);background-image:image-set(url(grain.avif) type("image/avif"),url(grain.png) type("image/png"));opacity:.55;-webkit-mask-image:linear-gradient(90deg,#000 0%,#000 26%,rgba(0,0,0,.78) 38%,rgba(0,0,0,.38) 48%,rgba(0,0,0,.1) 56%,transparent 64%);mask-image:linear-gradient(90deg,#000 0%,#000 26%,rgba(0,0,0,.78) 38%,rgba(0,0,0,.38) 48%,rgba(0,0,0,.1) 56%,transparent 64%)}
+@media (max-width:820px){.hero:has(#heroModel[data-still])::before{-webkit-mask-image:linear-gradient(0deg,#000 0%,#000 calc(100% - clamp(46svh,100svh - 416px,56svh) + var(--rise,0px) - 32px),transparent calc(100% - clamp(46svh,100svh - 416px,56svh) + var(--rise,0px) + 16px));mask-image:linear-gradient(0deg,#000 0%,#000 calc(100% - clamp(46svh,100svh - 416px,56svh) + var(--rise,0px) - 32px),transparent calc(100% - clamp(46svh,100svh - 416px,56svh) + var(--rise,0px) + 16px))}}
+/* The photograph full bleed (home.js, framePhoto): beside the copy the veil is solid ink to the still's left edge (--va)
+   and thins to nothing across its soft edge (--vb), well short of the shaft, so the photograph comes out of the ink
+   with no seam and no wash on the tower, and the grain thins with it. The canvas fades in under the header, which so
+   stands on ink and never on the sky (--m0 to --m1), and, stacked, into the copy's ink below the podium (--m2 to --m3).
+   It takes no filter: each still carries the site's one photograph grade in its own pixels (tools/grade.py, the grade
+   of the market pages' city photographs), so morning, noon, the gold hour and the night read as photographs taken in
+   their own light, and as one set with the city photographs further on. */
+.hero.plated::after{background:linear-gradient(90deg,rgb(var(--hero-rgb)) 0,rgb(var(--hero-rgb)) var(--va,40%),rgba(var(--hero-rgb),.72) calc(var(--va,40%) + (var(--vb,60%) - var(--va,40%)) * .3),rgba(var(--hero-rgb),.3) calc(var(--va,40%) + (var(--vb,60%) - var(--va,40%)) * .62),rgba(var(--hero-rgb),0) var(--vb,60%))}
+.hero.plated:has(#heroModel[data-still])::before{-webkit-mask-image:linear-gradient(90deg,#000 0,#000 var(--va,40%),transparent var(--vb,60%));mask-image:linear-gradient(90deg,#000 0,#000 var(--va,40%),transparent var(--vb,60%))}
+.hero.plated canvas{-webkit-mask-image:linear-gradient(180deg,transparent var(--m0,0px),#000 var(--m1,0px),#000 var(--m2,100%),transparent var(--m3,100%));mask-image:linear-gradient(180deg,transparent var(--m0,0px),#000 var(--m1,0px),#000 var(--m2,100%),transparent var(--m3,100%))}
+/* Beside the photograph, on a wide screen, the air (home.js, airPaint): the still's own sky, haze and bay run on under the
+   copy, its ink deepening toward the words, so the photograph opens into its own light and not into a black panel. Once
+   the photograph stands whole (.aired) the air comes in and the veil, and the ink under the buttons, go, since the air
+   carries its own ink; the paper's grain stays over it, lighter, so the copy still stands on the same sheet. The air
+   leaves with the photograph the same way. */
+.hero-air{pointer-events:none;opacity:0;transition:opacity .9s var(--ease-out)}
+.hero.aired .hero-air{opacity:1}
+.hero.plated::after,.hero.plated .row::before,.hero.plated:has(#heroModel[data-still])::before{transition:opacity .9s var(--ease-out)}
+.hero.aired::after,.hero.aired .row::before{opacity:0}
+.hero.aired:has(#heroModel[data-still])::before{opacity:.25}
+@media (prefers-reduced-motion:reduce){.hero-air,.hero.plated::after,.hero.plated .row::before,.hero.plated:has(#heroModel[data-still])::before{transition:none}}
+@media print{.hero-air{display:none}}
+@media (max-width:820px){
+  .hero.plated::after{background:none}
+  .hero.plated:has(#heroModel[data-still])::before{-webkit-mask-image:linear-gradient(180deg,transparent calc(var(--plate-show,var(--plate-foot,50svh)) - 48px),#000 var(--plate-show,var(--plate-foot,50svh)));mask-image:linear-gradient(180deg,transparent calc(var(--plate-show,var(--plate-foot,50svh)) - 48px),#000 var(--plate-show,var(--plate-foot,50svh)))}
+}
+.hero .lede{font-size:var(--t-intro);color:var(--hero-lede);max-width:26.4em;margin-top:clamp(24px,3vw,34px)}
+.hero .coords{position:absolute;left:max(var(--gutter),calc((100% - var(--max)) / 2 + var(--gutter)));top:calc(64px + clamp(28px,5vh,52px));display:flex;flex-wrap:wrap;gap:6px 26px;text-align:left;z-index:2;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:rgba(var(--ivory-rgb),.62);font-variant-numeric:tabular-nums}
+
+/* the illustration note is a caption on the plate, not the hero's first line: it stands under the survey note, a size
+   down and quieter, but it is a required disclosure, so it keeps 4.5:1 at every hour and width (measured worst case
+   5.1:1, on the 1363 x 628 laptop at midday) rather than the softest tone the plate would allow */
+.hero .coords{align-items:baseline}
+.hero .coords .cap{flex-basis:100%;margin-top:7px;font-size:12px;letter-spacing:.1em;color:rgba(var(--ivory-rgb),.6)}
+/* the hour and the sun are the note's quietest items, read as one reading after the caption: a size down, softer and
+   closer together (the clock gives up its gap on its right, so a line that breaks after it keeps its left edge); the air
+   lays a little more ink under the note for them, 4.5:1 at least at every hour and width */
+@media (min-width:821px){.hero .coords > :is(#clock,#sunline){font-size:12px;letter-spacing:.12em;color:rgba(var(--ivory-rgb),.56)}.hero .coords #clock{margin-right:-12px}}
+@media (min-width:821px) and (max-height:720px) and (min-height:501px){.hero .lede{margin-top:20px}}
+@media (min-width:821px) and (min-height:501px) and (max-height:580px){.hero .lede{margin-top:16px}}
+@media (max-width:820px){
+/* the veil rises only to just under the tower's ground (28px above the headline), so the lobby's light and the ground are clear of it */
+  .hero::after{background:linear-gradient(0deg,rgb(var(--hero-rgb)) 0%,rgb(var(--hero-rgb)) calc(100% - clamp(46svh,100svh - 416px,56svh) + var(--rise,0px) - 32px),rgba(var(--hero-rgb),0) calc(100% - clamp(46svh,100svh - 416px,56svh) + var(--rise,0px) + 16px))}
+.hero .coords{display:none}
+}
+@media (max-width:520px){.hero .lede{font-size:17px;line-height:1.5;margin-top:16px}}
+@media (min-width:560px) and (max-width:820px) and (min-height:900px) and (orientation:portrait){.hero::after{background:linear-gradient(0deg,rgb(var(--hero-rgb)) 0%,rgb(var(--hero-rgb)) 30%,rgba(var(--hero-rgb),0) 56%)}}
+.hero.stack::after{background:linear-gradient(0deg,rgb(var(--hero-rgb)) 0%,rgb(var(--hero-rgb)) 44%,rgba(var(--hero-rgb),0) 70%)}
+.hero.stack .coords{top:80px}
+.hero.stack .coords > :not(.cap){display:none}
+
+/* On a large, tall screen (a 2560 x 1440 display) the copy rises toward the middle of the hero, level with the tower's
+   lower half, instead of sitting at its foot under a field of empty ink */
+@media (min-width:1800px) and (min-height:1100px){.hero .wrap{padding-bottom:clamp(96px,17vh,280px)}}
+
+/* Intro: a hundred blows */
+.curtain{display:none}
+
+/* While it covers the page the curtain takes the click (a click only skips it, it never follows a link beneath);
+   once the halves part, clicks pass through. */
+html.intro-on .curtain{display:grid;position:fixed;inset:0;z-index:100;color:var(--ivory);place-items:center;pointer-events:auto}
+.curtain.part{pointer-events:none}
+
+/* Failsafe: if the page script never runs, the curtain lifts on its own after four seconds and the headline shows. */
+html.intro-on .curtain{animation:curtain-failsafe 0s 4s forwards}
+.curtain .half{position:absolute;top:0;bottom:0;width:50.2%;overflow:hidden;background:rgb(var(--hero-rgb));transition:transform .6s cubic-bezier(.7,0,.2,1) .08s,box-shadow 0s .08s}
+.curtain .half.l{left:0}
+.curtain .half.r{right:0;transition-duration:.66s,0s}
+
+/* the hairline cracks the struck count, and each slab leaves carrying its half of it (the curtain's script puts a copy of
+   the counter in each half, centred on the screen) with its cut face edged in bronze once it moves. The halves of the
+   count are seen apart, then fade out of the headline's way (by 0.32 s, before its first line rises where they stood),
+   so no half of a numeral ever stands beside a line of the headline or rides a slab out to the screen's edge. */
+.curtain .split{position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--bronze-500);transform:scaleY(0);transition:transform .16s cubic-bezier(.7,0,.2,1),opacity .14s .16s}
+.curtain.split-on .split{transform:none;opacity:0}
+.curtain.split-on .half.l{transform:translateX(-101%);box-shadow:inset -1px 0 0 rgba(var(--bronze-rgb),.7)}
+.curtain.split-on .half.r{transform:translateX(101%);box-shadow:inset 1px 0 0 rgba(var(--bronze-rgb),.7)}
+.curtain.fast .half{transition-delay:0s}
+.curtain.fast .split{transition-delay:0s,.1s}
+.curtain .n .o::before{content:"0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9\A 0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9\A 0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9\A 0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9\A 0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9\A 0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9\A 0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9\A 0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9\A 0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9\A 0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9\A 0";transform:translateY(-.8em);animation-name:cm-o}
+.curtain.struck .n .o::before{transform:translateY(-80em)}
+
+/* Without scripts the drawings cannot be drawn; show the story as text rather than an empty sheet.
+   Every page marks html.js in its head, so these rules never flash on a page that has scripts. */
+html:not(.js) .rise{grid-template-columns:minmax(0,1fr)}
+@media (min-width:480px) and (max-width:1040px) and (max-height:500px) and (orientation:landscape){.rise{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:32px}
+.rise{--bleed:0px}
+
+/* the first step's heading reaches the reading line (about a third of the way down) as the drawing settles under the
+     header, so the whole sheet, caption to gauge, is in view with it */
+.hero .coords{display:flex;top:72px}
+.hero .coords > :not(.cap){display:none}
+.hero::after{background:linear-gradient(90deg,rgb(var(--hero-rgb)) 0%,rgba(var(--hero-rgb),.9) 45%,rgba(var(--hero-rgb),0) 75%)}
+.hero .lede{max-width:20.4em;font-size:16px}
+}
+@media (min-width:821px) and (max-width:1040px) and (min-height:348px) and (max-height:500px) and (orientation:landscape){.hero .lede{max-width:44ch;margin-top:8px}}
+@media (max-width:1180px) and (min-width:821px) and (min-height:501px),(min-width:1041px) and (max-width:1180px){.hero .lede{max-width:21.6em}}
+.faq summary{text-wrap:balance}
+@media (max-width:520px) and (max-height:700px) and (orientation:portrait){.hero .lede{line-height:1.45;margin-top:14px}}
+
+/* the keyboard hint sits at the foot of the drawing while the keyboard is on it (instrument.js sets its height) */
+.cv-axt{transition:opacity .2s}
+.cv-fig:has(svg:focus-visible) .cv-axt{opacity:0}
+.cv-ring{position:absolute;left:0;top:0;width:21px;height:21px;box-sizing:border-box;border:1px solid var(--sold-line);border-radius:50%;pointer-events:none;opacity:0;transform:translate(-50%,-50%)}
+.cv-ring.go{animation:cv-ring .9s var(--ease)}
+
+/* the line above a phone's plot and the phase row under its axis show only where they are needed (below) */
+.cv-build{fill:none;stroke:var(--fg);stroke-width:1;stroke-dasharray:1 3;opacity:.5}
+
+/* dashed like its legend swatch, so it never reads as the dotted construction line */
+.cv-par{fill:none;stroke:var(--fg);stroke-width:1.2;stroke-dasharray:4 3;stroke-linecap:butt;opacity:.6}
+
+/* the model's glass is a faint wash until a residence sells, then bronze, its turned faces shaded in ink; its slab
+   edges are drawn darkest, its terraces and site plate as pale decks, and its fins, mullions and mast as hairlines */
+.cv-key{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+@media (max-width:520px){.cv-key{display:none}}
+
+/* (under a phone's drawing the three milestones stand one to a line, their months in a column of their own, so Ground
+   broken and Top-off never run together on one line) */
+.cv-lab{fill:var(--fg);font:500 13px var(--body);letter-spacing:.1em;text-transform:uppercase;paint-order:stroke;stroke:var(--sheet);stroke-width:5px;stroke-linejoin:round}
+.cv-lab.faint{fill:var(--faint)}
+
+/* The practices sheet is laid over the ink: the hero sinks and dims beneath its bronze edge */
+#services{position:relative;z-index:1;background:var(--bg);box-shadow:0 -1px 0 rgba(var(--bronze-rgb),.55)}
+
+/* A jump to the practices lands with the hero's foot just passed above the bar (this gives back the page's scroll
+   padding, --hdr: 64px, or nothing while a phone's header has stepped aside), so the bar lands on the sheet, not on the
+   hero's last strip, and the section's top meets the screen's top either way; its own opening space keeps its heading
+   clear below the bar, which comes back for the jump */
+#services{scroll-margin-top:calc(var(--hdr) * -1)}
+/* (the line ends inside the right gutter, as every other line of the page: the caption wraps rather than running out of it) */
+@media (max-width:820px){.hero .coords{display:flex;top:80px;right:var(--gutter);font-size:13px;letter-spacing:.14em}
+
+/* the place, the hour and the sun the drawing is lit by on one line where they fit, and the caption on its own line
+     under them, as on a desktop (two lines rather than three leave the tower more of the screen; the drawing is framed
+     under them, so they never meet the crown) */
+  .hero .coords{column-gap:18px}
+  .hero .coords .cap{margin-top:5px}
+  .hero .coords > :is(#clock,#sunline){white-space:nowrap;line-height:1}
+}
+@media (min-width:480px) and (max-width:1040px) and (max-height:500px) and (orientation:landscape){.hero .coords #sunline{display:none}}
+@media (min-width:480px) and (max-width:820px) and (max-height:500px) and (orientation:landscape){.hero .coords{top:72px}}
+@media (min-width:660px) and (max-width:820px) and (min-height:342px) and (max-height:500px) and (orientation:landscape){.hero .coords{top:72px}
+.hero .lede{max-width:44ch;margin-top:10px}
+}
+#services,#markets{padding-bottom:clamp(52px,5.6vw,76px)}
+
+/* the hero runs under the header to the top of the screen, so it keeps only its foot rule */
+:root[data-theme="dark"] .hero{box-shadow:inset 0 -1px 0 rgba(var(--bronze-rgb),.42)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hero{box-shadow:inset 0 -1px 0 rgba(var(--bronze-rgb),.42)}}
+@media (max-width:820px){#markets{padding-bottom:48px}}
+@media print{
+
+/* the specimen sheet prints filled in, with its corner ticks and key swatches (backgrounds are dropped otherwise) */
+.faq details::details-content,.qa::details-content{content-visibility:visible;display:block;block-size:auto}
+/* and the row that holds them prints open, with no summary of its own over the questions */
+.qa > summary{display:none}
+.qa{border-top:0;margin-top:clamp(28px,3vw,40px)}
+.hero .coords,.hero::after{display:none!important}
+}
+
+/* Questions: ruled rows that open in place */
+/* They stand with the letter now, not in a section of their own: a reader about to write opens them first, and the home
+   keeps the screen the section took. The row that holds them reads as the back matter's heads do, with the questions'
+   own cross on its right. */
+.qa{border-top:1px solid var(--fg);margin-top:clamp(36px,4.4vw,64px)}
+.qa > summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) 28px;align-items:center;gap:24px;padding:22px 0;font-family:var(--display);font-weight:300;font-size:clamp(26px,2.4vw,34px);line-height:1.2;letter-spacing:-.015em;color:var(--fg)}
+.qa > summary::-webkit-details-marker{display:none}
+.qa > summary::after{content:"";width:13px;height:13px;justify-self:end;background:linear-gradient(var(--accent),var(--accent)) center/13px 1px no-repeat,linear-gradient(var(--accent),var(--accent)) center/1px 13px no-repeat;transition:transform .4s var(--ease)}
+.qa[open] > summary::after{transform:rotate(45deg)}
+.qa > summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.qa .faq{margin-top:0;border-top:1px solid var(--rule)}
+.qa .ask{margin-top:clamp(20px,2vw,28px)}
+@media screen and (prefers-reduced-motion:no-preference){.qa{interpolate-size:allow-keywords}
+.qa::details-content{block-size:0;overflow-y:clip;transition:block-size .45s var(--ease),content-visibility .45s allow-discrete}
+.qa[open]::details-content{block-size:auto}
+}
+:root[data-motion="off"] .qa::details-content{transition:none}
+.faq{border-top:1px solid var(--fg);margin-top:clamp(32px,4vw,56px)}
+.faq details{border-bottom:1px solid var(--rule)}
+.faq summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) 28px;align-items:center;gap:24px;padding:20px 0;font-family:var(--display);font-weight:400;font-size:var(--t-big);line-height:1.25;color:var(--fg);transition:color .3s var(--ease)}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";width:13px;height:13px;justify-self:end;background:linear-gradient(var(--accent),var(--accent)) center/13px 1px no-repeat,linear-gradient(var(--accent),var(--accent)) center/1px 13px no-repeat;transition:transform .4s var(--ease)}
+.faq details[open] > summary::after{transform:rotate(45deg)}
+
+/* a question answers in ink, as the ruled rows do: its foot rule takes the ink from the left (300 ms), and the title
+   keeps its colour */
+.faq details{position:relative}
+.faq details::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:var(--fg);transform:scaleX(0);transform-origin:left;pointer-events:none;transition:transform 210ms var(--ease-out)}
+.faq details:has(> summary:focus-visible)::after{transform:none;transition-duration:300ms}
+.faq details:has(> summary.press)::after{transform:none;transition-duration:var(--t-press)}
+@media (hover:hover) and (pointer:fine){.faq details:has(> summary:hover)::after{transform:none;transition-duration:300ms}}
+.faq summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+@media screen and (prefers-reduced-motion:no-preference){.faq details{interpolate-size:allow-keywords}
+.faq details::details-content{block-size:0;overflow-y:clip;transition:block-size .45s var(--ease),content-visibility .45s allow-discrete}
+.faq details[open]::details-content{block-size:auto}
+}
+:root[data-motion="off"] .faq details::details-content{transition:none}
+
+/* The questions read as a ledger, not a column beside a held head: each row runs the full measure, its number hung in
+   the margin in the display face, the question and its answer on one indent, and the head and the closing line set on
+   that indent too, so the margin carries nothing but the numbers. */
+.faq{counter-reset:q}
+.faq details{counter-increment:q}
+.faq summary{grid-template-columns:var(--qn-w) minmax(0,1fr) 28px;column-gap:var(--qn-gap);align-items:baseline}
+.faq summary::before{content:counter(q,decimal-leading-zero);font-weight:300;font-variant-numeric:lining-nums tabular-nums;letter-spacing:.02em;color:var(--faint)}
+.faq summary::after{align-self:center}
+/* the last questions stand behind one more row, "More questions", set as a label on the ledger's indent; it carries no
+   number of its own, so the questions inside it keep theirs. From 521px it steps aside and they stand open in the
+   ledger, as before, wherever the browser can open a closed row's content from the stylesheet */
+.faq .fq-more{counter-increment:none}
+.faq .fq-more > summary{font:500 14px/1.3 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);min-height:44px}
+.faq .fq-more > summary::before{content:""}
+.faq .fq-more[open]{border-bottom:0}
+.faq .fq-more[open]::after{content:none}
+@supports selector(::details-content){@media screen and (min-width:521px){
+  .faq .fq-more{border-bottom:0}
+  .faq .fq-more::after{content:none}
+  .faq .fq-more > summary{display:none}
+  .faq details.fq-more::details-content{content-visibility:visible;display:block;block-size:auto;overflow-y:visible}
+}}
+@media print{.faq .fq-more > summary{display:none}.faq .fq-more{border-bottom:0}}
+@media (min-width:821px){.faq summary{padding:22px 0}
+}
+
+/* The buttons and the quiet link always stand on clean ink: under the row lies a veil of the hero's own ink, from the
+   window's edge to 140px past the link's end, feathered over that last 140px and over 36px above and below, so neither
+   the drawn tower's podium and ground grid (to 1180px) nor the photograph's site plan and landscape (wider) ever runs
+   through a button or under the link. Where the row is already on ink it adds nothing that shows. */
+@media (min-width:821px){
+  .hero .row{position:relative;justify-self:start}
+  .hero .row::before{content:"";position:absolute;z-index:-1;top:-36px;bottom:-36px;left:-50vw;right:-140px;pointer-events:none;background:linear-gradient(90deg,rgba(var(--hero-rgb),.94) calc(100% - 140px),rgba(var(--hero-rgb),.6) calc(100% - 84px),rgba(var(--hero-rgb),0));-webkit-mask-image:linear-gradient(transparent,#000 36px,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(transparent,#000 36px,#000 calc(100% - 36px),transparent)}
+}
+@media print{.hero .row::before{display:none}}
+/* Spanish and Portuguese say the headline in more letters, so beside the tower their h1 takes a wider measure and a size
+   a tenth under the English one (and on a short window a little less, as its four lines are one more): four lines at most ("edificios nuevos," whole on one, "con propósito" bound together),
+   and the lede and both buttons stay above the fold of a 1440x900 or 1280x720 window */
+@media (min-width:821px){:is(:lang(es),:lang(pt)) .hero h1{max-width:14.5ch;font-size:min(calc(var(--t-hero) * .9),10.4vh)}}
+.ask{margin-top:clamp(36px,4vw,56px);padding-top:18px;border-top:1px solid var(--rule);font-family:var(--display);font-size:var(--t-big);line-height:1.35;color:var(--fg)}
+/* on a short desktop screen the longer Spanish and Portuguese headline sets a size smaller, so both buttons stay above the fold */
+@media (min-width:821px) and (max-height:800px){:is(:lang(es),:lang(pt)) .hero h1{font-size:min(calc(var(--t-hero) * .9),8.6vh)}}
+/* and on a laptop's short window (1363x628 under a taskbar) the italic line runs whole on one line, so the headline takes
+   three lines, as the English does, and the Spanish buttons stand above the fold */
+@media (min-width:1181px) and (max-height:700px){:is(:lang(es),:lang(pt)) .hero h1{max-width:none}}
+/* and on a phone it sets a touch smaller, for the same reason. On a phone held upright the lede keeps its first two
+   sentences (the buyers' practice has its own button beside the developers'), so the copy runs as tall as the English
+   and the tower keeps the English page's full height; on a tablet the copy starts higher, as it runs about 50px taller */
+@media (max-width:820px){:is(:lang(es),:lang(pt)) .hero h1{font-size:min(42px,11vw)}}
+@media (min-width:521px) and (max-width:820px){:is(:lang(es),:lang(pt)) .hero .wrap{padding-top:calc(clamp(40svh,100svh - 470px,56svh) - var(--rise,0px))}}
+
+/* The home page on a phone held upright, kept close to sixteen screens by saying each thing once. The markets list reads
+   as the notes list does: each market's name across the measure and its status under it as a meta line, its places left
+   to the market's own page. The practices keep one short line each and leave the rest to where the page says it in full
+   (the first to the story's first step and the first question, the second to the launch step, the third to the private
+   door). The report step 04 and the third question also open. */
+/* on a phone the engagement keeps its heading, the names of its three steps and the call to write, closed up; the words
+   under each step, the sheet and the notes are for wider screens and the developers page, where the steps are told in full */
+/* and what a phone reads elsewhere stays there: the markets' places on their own pages (and the close's line to the
+   partners at the close itself), the deposit schedule in the guide it draws,
+   the third note in the journal, and the handle, which the letter's own line under its button carries. The heads and
+   their intros, the drawings that hold the page's information and every step's words all stay. */
+@media (max-width:520px){
+  .chart .lv p,#markets .ask,#questions .ask,#contact .reach,#journal .jr-strip{display:none}
+}
+/* the back matter and the two bands close up a step on a phone (48 and 60px rather than 56 and 72), the markets' rows
+   keep a 44px touch height on 16px of air, and the letter stands 44px under its heading */
+@media (max-width:520px){
+  #clients,#contact{padding-block:60px}
+  #contact .letter{margin-top:44px}
+}
+/* and on a phone the chapters open at 72px rather than 88, and close on the same 48 to 56px as the markets, so each
+   chapter's last rule and the next one's first stand one even step apart; the ruled rows (practices, notes, questions)
+   keep a 44px touch height with a little less air */
+@media (max-width:520px){
+  #services,#developers,#markets{padding-top:72px}
+  #services{padding-bottom:48px}
+  #developers{padding-bottom:56px}
+  .faq summary{padding-block:17px}
+}
+/* Within sixteen screens in all three languages (a test holds it): on a phone the journal keeps its guide and its line to
+   every note, leaving the two developer notes to the journal itself, and the chapters, bands and close each give up a
+   little of their air (56px over each chapter, 48 at the bands and 40 at the back matter, 56 and 72 round the name; the practices' and
+   markets' rows keep their touch height on 20 and 14px of air) */
+@media (max-width:520px){
+  #services,#developers,#markets{padding-top:56px}
+  #developers{padding-bottom:48px}
+  #clients,#contact{padding-block:48px}
+  .name{padding-block:56px 72px}
+  main .head h2,main .head.wide h2,#clients h2,.step h3,.cv-txt h3{max-width:none}
+}
+/* Spanish and Portuguese say each head in more letters, and on a phone their longer words break a line sooner: their
+   heads set a step under the English ones (about 0.92), as the hero's headline already does, so the page keeps the
+   English page's length within a few percent */
+/* and their chapter intros and the two bands' lead lines a step under too (18px rather than 19, 22 rather than 24) */
+@media (max-width:520px){:is(:lang(es),:lang(pt)) main .head .intro{font-size:18px}:is(:lang(es),:lang(pt)) main :is(.door,.name) .big{font-size:22px}}
+@media (max-width:520px){:root:is(:lang(es),:lang(pt)){--t-spread:clamp(35px,9.95vw,40.5px);--t-chapter:clamp(31px,9.2vw,37px);--t-section:clamp(31px,9.2vw,37px);--t-head:clamp(24px,6.8vw,27.5px)}}
+/* The story's gauge in Spanish and Portuguese: its first label ("Niveles en estructura", "Pavimentos estruturados") is
+   longer than both columns allow on a phone, so the sales counter keeps the width of its own label and the levels' label
+   takes what is left, breaking onto a second line only where it must, rather than push Under contract off the page */
+@media (max-width:820px){
+  :is(:lang(es),:lang(pt)) .gauge{grid-template-columns:minmax(0,1fr) max-content}
+  :is(:lang(es),:lang(pt)) .gauge > span:first-child{white-space:normal}
+}
+/* Between 821 and 1180px, on a window of that width and a little taller, the Spanish and Portuguese headline takes a
+   height-bound size, so the buttons stay above the fold with the longer lede */
+@media (min-width:821px) and (max-width:1180px){:is(:lang(es),:lang(pt)) .hero h1{font-size:min(calc(var(--t-hero) * .88),9.4vh)}}
+@media (min-width:821px) and (max-width:1180px) and (max-height:800px){:is(:lang(es),:lang(pt)) .hero h1{font-size:min(calc(var(--t-hero) * .88),8.6vh)}}
+/* the hero's canvas, standing finished, waits unseen for its photograph, then fades in whole (home.js, unveil) */
+#heroModel{transition:opacity .6s ease}
+#heroModel.wait{opacity:0;transition:none}
+
+/* The disclaimer on the picture, not over the headline: on a desktop the line that says the tower is illustrative is a
+   plate caption in the still's upper right corner, on the line of the place's name opposite it, on the calm sky (the
+   bay's lower corner carries the sun's glitter and a boat's wake; narrower windows keep that lower corner), as a rendering is credited in a magazine, so the
+   first words a visitor reads are the firm's. Phones and short landscape screens keep it in the meta line, where
+   the copy leaves no free corner. */
+.hero .plate-cap{display:none}
+@media (min-width:821px) and (min-height:501px){
+  .hero .plate-cap{display:block;position:absolute;right:var(--gutter);bottom:clamp(18px,3vh,32px);z-index:2;margin:0;pointer-events:none;font:500 11px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:rgba(var(--ivory-rgb),.62);text-shadow:0 0 10px rgba(var(--hero-rgb),.7);opacity:calc(1 - var(--p,0) * 5)}
+  .hero .coords .cap{display:none}
+}
+/* Below 1200px wide, or 721px tall, the tower's crown stands too far right for the upper corner to stay clear of it:
+   the caption keeps the lower corner there. */
+@media (min-width:1200px) and (min-height:721px){.hero .plate-cap{bottom:auto;top:calc(64px + clamp(28px,5vh,52px) + 6px)}}
+@media print{.hero .plate-cap{display:none}}
+
+/* One quiet line over the picture: the place. The hour and the sun stay set by the scripts (the drawing still follows
+   them where it shows), but are not printed: the still is the evening's or the night's, not the visitor's exact hour. */
+.hero .coords > :is(#clock,#sunline){display:none!important}
+/* One button; the private clients' door is a quiet link beside it. */
+.hero .row .aside{align-self:center;margin:0 0 0 18px;padding-block:6px 3px;color:inherit;opacity:.86}
+@media (hover:hover) and (pointer:fine){.hero .row .aside:hover{opacity:1}}
+/* On a phone the button takes the full width and the link wraps under it, flush with the copy's edge. */
+@media (max-width:820px){.hero .row .aside{margin-left:0}}
+/* Under the buttons, one line a developer can check in five seconds: what arrives every Monday, and the specimen itself.
+   A fact of the method, not a claim about us; quieter than the lede, set off by a short bronze rule. */
+.hero .proof{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-top:clamp(22px,3vh,32px);font-size:14px;line-height:1.5;letter-spacing:.01em;color:rgba(var(--ivory-rgb),.7)}
+.hero .proof::before{content:"";flex:0 0 22px;height:1px;align-self:center;background:var(--bronze-300);opacity:.8}
+.hero .proof a{color:var(--ivory)}
+@media (min-width:821px) and (max-height:720px){.hero .proof{margin-top:16px}}
+@media (max-width:820px){.hero .proof{font-size:13.5px}}
+/* The headline about a sixth smaller on a desktop, so the picture takes the room (the still is placed from the copy's
+   right edge) and the line reads as said, not announced. */
+@media (min-width:821px) and (min-height:501px){.hero{--t-hero:clamp(44px,min(6.6vw,10.5vh),98px)}}
+@media (min-width:821px) and (max-height:720px) and (min-height:501px){.hero{--t-hero:clamp(44px,min(6.6vw,calc(14.9vh - 31px)),98px)}}
+@media (min-width:821px) and (min-height:501px) and (max-height:580px){.hero{--t-hero:clamp(40px,min(6.6vw,8.5vh),98px)}}
+
+/* ==== December 2026: the body under the hero (the instrument and what follows it) */
 /* ---- What we do, and this week's sheet in four figures */
 .open-sheet{padding-block:clamp(80px,11vh,136px) clamp(56px,7vh,88px)}
 .os-head{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:24px clamp(32px,5vw,88px);align-items:end}
@@ -187,94 +699,12 @@ html:not(.js) .ins-chart{display:none}
 .answer .wrap{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:24px clamp(32px,5vw,88px);align-items:end}
 .answer h2{font-size:var(--t-chapter);line-height:1;letter-spacing:-.02em;max-width:16ch}
 .answer .big{max-width:28em;color:var(--muted)}
-.answer .firm-partners,.answer .firm-reach{grid-column:1/-1;margin-top:clamp(16px,3vh,32px)}
 @media (max-width:820px){.answer .wrap{grid-template-columns:1fr}}
 
 /* ---- The letter */
 .contact{padding-block:clamp(96px,13vh,160px) clamp(80px,10vh,120px)}
 .contact .letter{margin-top:clamp(40px,5vh,64px)}
 .contact .qa{margin-top:clamp(56px,7vh,88px)}
-
-/* Contact: the page closes at display scale */
-.display{font-size:var(--t-display);text-wrap:balance;font-weight:300;letter-spacing:-.03em;line-height:.95;max-width:none}
-
-/* the intro, with the handle across from it as the second way in, then the letter (the handle again as one quiet line
-   beside its button) */
-.reach{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"intro handle";gap:12px clamp(32px,6vw,96px);align-items:end;margin-top:clamp(36px,4vw,56px)}
-.reach .intro{grid-area:intro;max-width:32em}
-.handle{grid-area:handle;justify-self:end;display:inline-flex;align-items:center;gap:.28em;font-family:var(--display);font-weight:300;font-size:clamp(34px,3.6vw,56px);line-height:1.1;letter-spacing:-.02em;color:var(--fg);padding-bottom:6px}
-@media (max-width:820px){.reach{grid-template-columns:1fr;grid-template-areas:"intro" "handle"}
-.handle{justify-self:start}
-}
-
-
-/* Questions: ruled rows that open in place */
-/* They stand with the letter now, not in a section of their own: a reader about to write opens them first, and the home
-   keeps the screen the section took. The row that holds them reads as the back matter's heads do, with the questions'
-   own cross on its right. */
-.qa{border-top:1px solid var(--fg);margin-top:clamp(36px,4.4vw,64px)}
-.qa > summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) 28px;align-items:center;gap:24px;padding:22px 0;font-family:var(--display);font-weight:300;font-size:clamp(26px,2.4vw,34px);line-height:1.2;letter-spacing:-.015em;color:var(--fg)}
-.qa > summary::-webkit-details-marker{display:none}
-.qa > summary::after{content:"";width:13px;height:13px;justify-self:end;background:linear-gradient(var(--accent),var(--accent)) center/13px 1px no-repeat,linear-gradient(var(--accent),var(--accent)) center/1px 13px no-repeat;transition:transform .4s var(--ease)}
-.qa[open] > summary::after{transform:rotate(45deg)}
-.qa > summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
-.qa .faq{margin-top:0;border-top:1px solid var(--rule)}
-.qa .ask{margin-top:clamp(20px,2vw,28px)}
-@media screen and (prefers-reduced-motion:no-preference){.qa{interpolate-size:allow-keywords}
-.qa::details-content{block-size:0;overflow-y:clip;transition:block-size .45s var(--ease),content-visibility .45s allow-discrete}
-.qa[open]::details-content{block-size:auto}
-}
-:root[data-motion="off"] .qa::details-content{transition:none}
-.faq{border-top:1px solid var(--fg);margin-top:clamp(32px,4vw,56px)}
-.faq details{border-bottom:1px solid var(--rule)}
-.faq summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) 28px;align-items:center;gap:24px;padding:20px 0;font-family:var(--display);font-weight:400;font-size:var(--t-big);line-height:1.25;color:var(--fg);transition:color .3s var(--ease)}
-.faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:"";width:13px;height:13px;justify-self:end;background:linear-gradient(var(--accent),var(--accent)) center/13px 1px no-repeat,linear-gradient(var(--accent),var(--accent)) center/1px 13px no-repeat;transition:transform .4s var(--ease)}
-.faq details[open] > summary::after{transform:rotate(45deg)}
-
-/* a question answers in ink, as the ruled rows do: its foot rule takes the ink from the left (300 ms), and the title
-   keeps its colour */
-.faq details{position:relative}
-.faq details::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:var(--fg);transform:scaleX(0);transform-origin:left;pointer-events:none;transition:transform 210ms var(--ease-out)}
-.faq details:has(> summary:focus-visible)::after{transform:none;transition-duration:300ms}
-.faq details:has(> summary.press)::after{transform:none;transition-duration:var(--t-press)}
-@media (hover:hover) and (pointer:fine){.faq details:has(> summary:hover)::after{transform:none;transition-duration:300ms}}
-.faq summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
-@media screen and (prefers-reduced-motion:no-preference){.faq details{interpolate-size:allow-keywords}
-.faq details::details-content{block-size:0;overflow-y:clip;transition:block-size .45s var(--ease),content-visibility .45s allow-discrete}
-.faq details[open]::details-content{block-size:auto}
-}
-:root[data-motion="off"] .faq details::details-content{transition:none}
-
-/* The questions read as a ledger, not a column beside a held head: each row runs the full measure, its number hung in
-   the margin in the display face, the question and its answer on one indent, and the head and the closing line set on
-   that indent too, so the margin carries nothing but the numbers. */
-#questions{--qn-w:clamp(36px,8.6vw,124px);--qn-gap:clamp(12px,2vw,28px);--qn:calc(var(--qn-w) + var(--qn-gap))}
-.faq{counter-reset:q}
-.faq details{counter-increment:q}
-.faq summary{grid-template-columns:var(--qn-w) minmax(0,1fr) 28px;column-gap:var(--qn-gap);align-items:baseline}
-.faq summary::before{content:counter(q,decimal-leading-zero);font-weight:300;font-variant-numeric:lining-nums tabular-nums;letter-spacing:.02em;color:var(--faint)}
-.faq summary::after{align-self:center}
-#questions .ask{margin-left:var(--qn);border-top:0;padding-top:0}
-/* the last questions stand behind one more row, "More questions", set as a label on the ledger's indent; it carries no
-   number of its own, so the questions inside it keep theirs. From 521px it steps aside and they stand open in the
-   ledger, as before, wherever the browser can open a closed row's content from the stylesheet */
-.faq .fq-more{counter-increment:none}
-.faq .fq-more > summary{font:500 14px/1.3 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);min-height:44px}
-.faq .fq-more > summary::before{content:""}
-.faq .fq-more[open]{border-bottom:0}
-.faq .fq-more[open]::after{content:none}
-@supports selector(::details-content){@media screen and (min-width:521px){
-  .faq .fq-more{border-bottom:0}
-  .faq .fq-more::after{content:none}
-  .faq .fq-more > summary{display:none}
-  .faq details.fq-more::details-content{content-visibility:visible;display:block;block-size:auto;overflow-y:visible}
-}}
-@media print{.faq .fq-more > summary{display:none}.faq .fq-more{border-bottom:0}}
-@media (min-width:821px){.faq summary{padding:22px 0}}
-
-/* The record band (tools/firm.py), when it is given, rides over the opening as the practices do */
-.firm-record{position:relative;z-index:1;background:var(--bg);box-shadow:0 -1px 0 rgba(var(--bronze-rgb),.55)}
 
 /* ---- Print: every question with its answer, the row that holds them open with no summary of its own; the instrument
    unpinned, at the week it stands at */

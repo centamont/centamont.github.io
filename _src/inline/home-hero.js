@@ -1,10 +1,7 @@
-// The hero's photograph is the tower in the light of this hour of the Miami sun: the night's still once the sun stands
-// 0.8 degrees under the horizon (where the tower's drawing turns to night, model.js miamiSun), the golden hour's while
-// it is up. It is chosen here, just under the picture and before anything is fetched, so only one file is ever asked
-// for, and the browser picks its density. (The sun's height from its declination and hour angle, as model.js solar.)
-// The hero carries the still's name (data-still), for the page's styles and for the tests.
-(function(){var i=document.getElementById('heroStill');if(!i)return;
-var R=Math.PI/180,d=Date.now()/864e5-10957.5,g=(357.529+.98560028*d)*R,L=(280.459+.98564736*d+1.915*Math.sin(g)+.02*Math.sin(2*g))*R,e=(23.439-3.6e-7*d)*R,
-ra=Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L)),dec=Math.asin(Math.sin(e)*Math.sin(L)),ha=((18.697374558+24.06570982441908*d)%24*15-80.1918)*R-ra,la=25.7617*R,
-el=Math.asin(Math.sin(la)*Math.sin(dec)+Math.cos(la)*Math.cos(dec)*Math.cos(ha))/R,k=el<-.8?'night':'gold',f='/hero/bay-'+k;
-i.srcset=f+'-1x.webp 1100w, '+f+'-2x.webp 2074w';i.src=f+'-1x.webp';i.parentNode.dataset.still=k})();
+// Read before the first frame, so the hero never paints one way and then changes: on a phone held upright the copy
+// takes the place the page script gives it once the drawing is up (the same --rise, worked out the same way), and on
+// a wider window the survey note shows the local time from the start. (The sun line, which needs the drawing's script,
+// comes last in the note, so when it arrives nothing before it moves. The time is written the page's language's way.)
+(function(){var h=document.getElementById('top'),m=function(q){return matchMedia(q).matches},b=h.querySelector('.row .btn'),c=document.getElementById('clock');
+if(b&&m('(max-width:820px)')&&!m('(orientation:landscape) and (max-height:500px)')){var t=h.offsetTop;for(var e=b;e&&e!==h;e=e.offsetParent)t+=e.offsetTop;var n=Math.ceil(t+b.offsetHeight-(innerHeight-14));if(t<innerHeight&&n>0)h.style.setProperty('--rise',(n<=24?n:-Math.ceil(innerHeight-t))+'px')}
+if(c&&c.parentNode.offsetParent)try{c.textContent=new Intl.DateTimeFormat({es:'es-US','pt-BR':'pt-BR'}[document.documentElement.lang]||'en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit'}).format(new Date())}catch(x){}})();
