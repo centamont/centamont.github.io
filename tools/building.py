@@ -1,7 +1,8 @@
 """The one building: the tower on the home page, and every drawing and figure that shows it elsewhere.
 
-The home page's hero is a photograph of this tower, rendered from _src/model.js, and the developer story below it builds
-the same model floor by floor. Everything else that shows a building (the developers page's six steps, the specimen
+The home page's hero is a photograph of this tower, rendered from _src/model.js, and the instrument below it shows its
+stacking plan and sales curve from launch to week 48 (the stack-home and curve-home parts, which _src/home.js moves with
+the reader's scroll). Everything else that shows a building (the developers page's six steps, the specimen
 weekly report and its price list, the two journal notes that quote the report, the specimen project site, the launch
 drawings on the market pages and the home's three bays) shows this one, at one moment of one sale, so a visitor can
 follow one tower from the first screen to the last sheet. It is an illustration, never a real project, and every
@@ -23,7 +24,7 @@ The tower (as _src/model.js builds it)
   Drawn here in elevation from the south, east to the right, from the plans themselves (a port of floorPlan in
   model.js: change both together).
 
-The sale (as the developer story, the sales curve and the launch planner have it at par)
+The sale (as the home's instrument and the launch planner have it at par)
   Release one, the middle floors (levels 12 to 20, eighteen residences), sets the price and sells in the first three
   months. Release two, the upper floors and the penthouses (levels 21 to 34), follows on its evidence. Release three,
   the lower floors (levels 4 to 11), comes last. Within that, residences sell in the stacking plan's order (RANK in
@@ -401,16 +402,23 @@ def cell(k, s, X, Y, inset=0.0):
 
 
 # ------------------------------------------------------------------------------------------------ parts
-def stack_svg(lang, klass='rp-stack', label=True):
-    """Inventory by level, drawn on the tower's own elevation: each residence in its place, by its state."""
+def stack_svg(lang, klass='rp-stack', label=True, live=False):
+    """Inventory by level, drawn on the tower's own elevation: each residence in its place, by its state.
+    live: the home page's instrument, which moves the week as the reader scrolls (_src/home.js), so each residence
+    carries its rank in the order of sale and its release."""
     w = W[lang]
     S, top = 13.5, 26
     H = round(top + EL.top * S + 52)
     cx = 150
     X = lambda x: cx + x * S
     Y = lambda y: top + (EL.top - y) * S
+    aria = w['stack_aria']
+    if live:  # (on the home page itself, the tower is the one in its photograph)
+        aria = aria.replace(*{'en': ('of the tower on our home page', 'of the illustrative tower'),
+                              'es': ('de la torre de nuestra página de inicio', 'de la torre ilustrativa'),
+                              'pt': ('da torre da nossa página inicial', 'da torre ilustrativa')}[lang])
     o = [f'<svg class="{klass}" viewBox="0 0 300 {H}" role="img" aria-label="'
-         + w['stack_aria'].format(sold=COUNTS.get('sold', 0), res=COUNTS.get('res', 0), open=COUNTS.get('open', 0),
+         + aria.format(sold=COUNTS.get('sold', 0), res=COUNTS.get('res', 0), open=COUNTS.get('open', 0),
                                   later=COUNTS.get('later', 0)) + '">',
          '<defs><pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
          '<line x1="0" y1="0" x2="0" y2="5" class="rp-hatch"/></pattern></defs>']
@@ -427,7 +435,8 @@ def stack_svg(lang, klass='rp-stack', label=True):
             st = state(k, s)
             x, y, cw, ch = cell(k, s, X, Y, 1.0)
             fill = ' fill="url(#hatch)"' if st == 'res' else ''
-            o.append(f'<rect class="rp-c {st}" x="{f1(x)}" y="{f1(y)}" width="{f1(cw)}" height="{f1(ch)}"{fill}/>')
+            data = f' data-r="{RANK[k * 2 + s]}" data-l="{release_of(k)}"' if live else ''
+            o.append(f'<rect class="rp-c {st}" x="{f1(x)}" y="{f1(y)}" width="{f1(cw)}" height="{f1(ch)}"{fill}{data}/>')
     # the three releases, bracketed on the bay side
     bx = X(5.0)
     for i, (a, b) in enumerate(RELEASES):
@@ -472,6 +481,17 @@ def pace_svg(lang):
     o.append(f'<text class="rp-t up" x="{X1}" y="470" text-anchor="end">{w["weeks"]}</text>')
     o.append('</svg>')
     return ''.join(o)
+
+
+def curve_home(lang):
+    """The home page's instrument: its curve is drawn by _src/home.js to the pixel size it is given (so its figures
+    stay at the page's type sizes on a phone as on a desktop), from the contracts week by week and the plan written here."""
+    w = W[lang]
+    plan = ','.join(f1(round(plan_at(wk), 1)) for wk in range(0, 61))
+    return (f'<div class="ins-curve" id="insCurve" role="img" aria-label="'
+            + w['pace_aria'].format(signed=SIGNED, week=WEEK, plan=PLAN_NOW, n=RESIDENCES, t=THRESHOLD)
+            + f'" data-c="{",".join(map(str, CONTRACTS))}" data-p="{plan}" data-n="{RESIDENCES}" data-t="{THRESHOLD}"'
+            f' data-meet="{MEET}" data-res="{RESERVED}" data-open="{next(wk for wk, n in enumerate(CONTRACTS) if n >= len(RELEASE_ONE))}"></div>')
 
 
 # The developers page's six steps, each a small elevation of the tower on its site (180 x 186, the ground at 176).
@@ -774,6 +794,8 @@ PARTS = {
     'stack-wk': lambda lang: stack_svg(lang, 'wk-plan'),
     'stack-ps': lambda lang: stack_svg(lang, 'rp-stack ps-stack'),
     'pace': lambda lang: pace_svg(lang),
+    'stack-home': lambda lang: stack_svg(lang, 'rp-stack ins-stack', live=True),
+    'curve-home': lambda lang: curve_home(lang),
     'price': lambda lang: price_rows(lang),
     'plan-ps': lambda lang: plan_svg(lang),
     'elev-ps': lambda lang: elev_svg(lang),

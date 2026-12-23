@@ -104,9 +104,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // Share of residences under contract at the end of each month, and the month ground breaks: the first month at or
   // after the planned one in which the lender's threshold is met. Topping off (six months before completion) and the
-  // finished building bring buyers back, as on the home page's curve; so does ground breaking itself. The pace is
-  // the home page's for its building of 62 residences, a little slower for a larger building and quicker for a smaller
-  // one, so the planner's opening plan (that building, on that schedule) gives the same answer as the home page's curve.
+  // finished building bring buyers back; so does ground breaking itself. The pace is set for the specimen building of 62
+  // residences, a little slower for a larger building and quicker for a smaller one, so the planner's opening plan (that
+  // building, on that schedule) gives the figures the launch-price note quotes.
   function model(o) {
     const base = 0.035 * Math.exp(-0.05 * o.par) * Math.pow(62 / o.units, 0.3), s = [0];
     let left = 1, G = -1, T = -1;
@@ -201,7 +201,7 @@ document.addEventListener('DOMContentLoaded', function () {
       const t = el('text', { class: 'cv-dott' }, svg, plSay('month', (m) => 'Month ' + m, r.T)), tx = x(r.T), ty = y(o.loan);
       place(t, [[tx + 10, 'start', ty + 22], [tx - 10, 'end', ty - 12], [tx + 10, 'start', ty + 38], [tx - 10, 'end', ty + 22], [tx + 10, 'start', ty - 12], [tx - 10, 'end', ty - 28]]);
     }
-    // at completion, the share still for sale measured off as a dimension string, as on the home page's curve
+    // at completion, the share still for sale measured off as a dimension string
     if (r.C > -1 && r.C <= M) {
       const done = r.s[r.C], xd = x(r.C), yd = y(done), yt = y(1);
       const sl = (yy) => `M${xd - 4} ${yy + 4} L${xd + 4} ${yy - 4}`, room = 1 - done >= 0.03 && yd - yt > 18;
