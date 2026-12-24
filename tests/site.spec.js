@@ -10,6 +10,7 @@ import AxeBuilder from '@axe-core/playwright';
 const sections = [
   ['services', 'One firm, from the first sketch to the last closing'],
   ['developers', 'Your building, sold as if it were the only one we have'],
+  ['weekly', 'One building, measured every week'],
   ['clients', 'Residences chosen for one buyer, some before they reach the market'],
   ['markets', 'South Florida and New York first'],
   ['house', 'Centum, a hundred'],
@@ -209,6 +210,45 @@ test('the building rises as the story scrolls', async ({ page }, info) => {
   await expect.poll(sold).toBe(62);
   await expect.poll(() => page.locator('#gS').textContent()).toBe('62');
 });
+
+// The instrument: reading down the pinned section moves its week from launch to week 48, and the plan, the count and
+// the curve move with it, all from tools/building.py's one building (30 of 62 under contract and 2 reserved at week 48).
+for (const [path, unit] of [['/', 'weeks since launch'], ['/es/', 'semanas desde el lanzamiento'], ['/pt/', 'semanas desde o lançamento']]) {
+  test(`the instrument follows the reader from launch to week 48 (${path})`, async ({ page }, info) => {
+    await page.goto(path);
+    await expect(page.locator('.ins-wk span')).toHaveText(unit);
+    const at = (f) => page.evaluate((f) => {
+      document.documentElement.style.scrollBehavior = 'auto';
+      const s = document.getElementById('weekly');
+      scrollTo(0, s.getBoundingClientRect().top + scrollY + (s.offsetHeight - innerHeight) * f);
+    }, f);
+    const cells = (c) => page.locator(`.ins-stack .rp-c.${c}`).count();
+    await at(0);
+    await expect(page.locator('#insWk')).toHaveText('0');
+    await expect(page.locator('#insN')).toHaveText('0');
+    expect(await cells('sold')).toBe(0);
+    // launch: release one (the middle floors, 18 residences) open, release two waiting, release three held
+    expect(await cells('open')).toBe(18);
+    await at(1);
+    await expect(page.locator('#insWk')).toHaveText('48');
+    await expect(page.locator('#insN')).toHaveText('30');
+    expect(await cells('sold')).toBe(30);
+    expect(await cells('res')).toBe(2);
+    expect(await cells('later')).toBe(16);
+    await expect(page.locator('#insPh li.on')).toHaveCount(1);
+    await expect(page.locator('#insPh li').last()).toHaveClass(/\bon\b/);
+    // the curve is drawn to its box, with the threshold, the plan and the contracts signed, and the forecast to week 51
+    await expect(page.locator('#insCurve svg .rp-act')).toHaveCount(1);
+    await expect(page.locator('#insCurve svg .rp-plan')).toHaveCount(1);
+    await expect(page.locator('#insCurve svg .rp-lim')).toHaveCount(1);
+    await expect(page.locator('#insCurve svg .rp-proj')).toHaveCount(1);
+    await expect(page.locator('#insCurve')).toHaveAttribute('aria-label', /.+/);
+    if (path === '/') await page.screenshot({ path: info.outputPath('instrument.png') });
+    // reading back up takes the week back with it
+    await at(0.3);
+    await expect.poll(async () => +(await page.locator('#insWk').textContent())).toBeLessThan(48);
+  });
+}
 
 for (const [path, heading] of [
   ['/journal/buying-pre-construction-florida.html', /Buying pre.construction in Florida/],
@@ -719,30 +759,6 @@ test('the specimen register form confirms on the page and sends nothing', async 
   expect(sent).toEqual([]);
 });
 
-test('the sales curve answers the launch price, and says it is illustrative', async ({ page }) => {
-  await page.goto('/');
-  await page.locator('#curve').scrollIntoViewIfNeeded();
-  const before = await page.locator('#cvMonth').textContent();
-  await page.locator('#cvPrice').fill('8');
-  await expect(page.locator('#cvPriceOut')).toHaveText('8% above');
-  await expect(page.locator('#cvMonth')).not.toHaveText(before || '');
-  await expect(page.locator('#cvSay')).toContainText('8 percent more');
-  await expect(page.locator('.cv-fig figcaption')).toContainText('illustrative');
-});
-
-test('on a phone the price slider sits right under the sales curve', async ({ page, isMobile }) => {
-  test.skip(!isMobile, 'phone only');
-  await page.goto('/');
-  await page.locator('#curve').scrollIntoViewIfNeeded();
-  const box = (s) => page.locator(s).boundingBox();
-  const fig = await box('.cv-fig'), svg = await box('#cvSvg'), price = await box('#cvPrice'), read = await box('.cv-read'), loan = await box('#cvLoan');
-  // chart, then the price slider (only its label between them), then the readings, then the lender's slider
-  expect(svg.y + svg.height).toBeLessThanOrEqual(price.y);
-  expect(price.y - (fig.y + fig.height)).toBeLessThan(140);
-  expect(price.y + price.height).toBeLessThanOrEqual(read.y);
-  expect(read.y + read.height).toBeLessThanOrEqual(loan.y);
-});
-
 // The home on a phone held upright stays within sixteen screens in every language: each page measured at 390x844 must
 // stand within 16 x 844 = 13,504px. Anything added comes in against this.
 for (const path of ['/', '/es/', '/pt/']) {
@@ -1226,12 +1242,10 @@ test.describe('switches and script hygiene', () => {
     page.on('console', (m) => /Trusted Type|Content Security Policy/i.test(m.text()) && violations.push(m.text()));
     await page.goto('/');
     expect(await page.evaluate(() => { try { document.createElement('div').innerHTML = '<b>x</b>'; return 'parsed'; } catch (e) { return e.name; } })).toBe('TypeError');
-    // the curve's sentence is set as text; moving the slider leaves no markup behind
-    await page.locator('#cvPrice').scrollIntoViewIfNeeded();
-    await page.locator('#cvPrice').focus();
-    await page.keyboard.press('ArrowRight');
-    await expect(page.locator('#cvSay')).toContainText('percent at par');
-    expect(await page.locator('#cvSay *').count()).toBe(0);
+    // the instrument's figures and sentences are set as text; reading through it leaves no markup behind
+    await page.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; const s = document.getElementById('weekly'); scrollTo(0, s.getBoundingClientRect().top + scrollY + s.offsetHeight / 2); });
+    await expect.poll(async () => +(await page.locator('#insWk').textContent())).toBeGreaterThan(0);
+    expect(await page.locator('#insWk *, #insN *').count()).toBe(0);
     expect(violations).toEqual([]);
   });
 });
