@@ -759,30 +759,6 @@ test('the specimen register form confirms on the page and sends nothing', async 
   expect(sent).toEqual([]);
 });
 
-test('the sales curve answers the launch price, and says it is illustrative', async ({ page }) => {
-  await page.goto('/');
-  await page.locator('#curve').scrollIntoViewIfNeeded();
-  const before = await page.locator('#cvMonth').textContent();
-  await page.locator('#cvPrice').fill('8');
-  await expect(page.locator('#cvPriceOut')).toHaveText('8% above');
-  await expect(page.locator('#cvMonth')).not.toHaveText(before || '');
-  await expect(page.locator('#cvSay')).toContainText('8 percent more');
-  await expect(page.locator('.cv-fig figcaption')).toContainText('illustrative');
-});
-
-test('on a phone the price slider sits right under the sales curve', async ({ page, isMobile }) => {
-  test.skip(!isMobile, 'phone only');
-  await page.goto('/');
-  await page.locator('#curve').scrollIntoViewIfNeeded();
-  const box = (s) => page.locator(s).boundingBox();
-  const fig = await box('.cv-fig'), svg = await box('#cvSvg'), price = await box('#cvPrice'), read = await box('.cv-read'), loan = await box('#cvLoan');
-  // chart, then the price slider (only its label between them), then the readings, then the lender's slider
-  expect(svg.y + svg.height).toBeLessThanOrEqual(price.y);
-  expect(price.y - (fig.y + fig.height)).toBeLessThan(140);
-  expect(price.y + price.height).toBeLessThanOrEqual(read.y);
-  expect(read.y + read.height).toBeLessThanOrEqual(loan.y);
-});
-
 // The home on a phone held upright stays within sixteen screens in every language: each page measured at 390x844 must
 // stand within 16 x 844 = 13,504px. Anything added comes in against this.
 for (const path of ['/', '/es/', '/pt/']) {
@@ -1266,12 +1242,10 @@ test.describe('switches and script hygiene', () => {
     page.on('console', (m) => /Trusted Type|Content Security Policy/i.test(m.text()) && violations.push(m.text()));
     await page.goto('/');
     expect(await page.evaluate(() => { try { document.createElement('div').innerHTML = '<b>x</b>'; return 'parsed'; } catch (e) { return e.name; } })).toBe('TypeError');
-    // the curve's sentence is set as text; moving the slider leaves no markup behind
-    await page.locator('#cvPrice').scrollIntoViewIfNeeded();
-    await page.locator('#cvPrice').focus();
-    await page.keyboard.press('ArrowRight');
-    await expect(page.locator('#cvSay')).toContainText('percent at par');
-    expect(await page.locator('#cvSay *').count()).toBe(0);
+    // the instrument's figures and sentences are set as text; reading through it leaves no markup behind
+    await page.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; const s = document.getElementById('weekly'); scrollTo(0, s.getBoundingClientRect().top + scrollY + s.offsetHeight / 2); });
+    await expect.poll(async () => +(await page.locator('#insWk').textContent())).toBeGreaterThan(0);
+    expect(await page.locator('#insWk *, #insN *').count()).toBe(0);
     expect(violations).toEqual([]);
   });
 });

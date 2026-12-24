@@ -527,9 +527,10 @@ document.addEventListener('DOMContentLoaded',function(){
   const wkEl = document.getElementById('insWk'), nEl = document.getElementById('insN'), phs = [...document.querySelectorAll('#insPh li')];
   const cells = [...sec.querySelectorAll('.ins-stack .rp-c')].map((c) => ({ el: c, r: +c.dataset.r, l: +c.dataset.l, st: '' }));
   const lang = document.documentElement.lang;
-  const W = ({ es: { weeks: 'Semanas desde el lanzamiento', week: 'Semana', lim: 'Umbral de preventa' }, 'pt-BR': { weeks: 'Semanas desde o lançamento', week: 'Semana', lim: 'Patamar de pré-venda' } })[lang]
-    || { weeks: 'Weeks since launch', week: 'Week', lim: 'Pre-sale threshold' };
+  const W = ({ es: { weeks: 'Semanas desde el lanzamiento', week: 'Semana', lim: 'Umbral del prestamista · 50%' }, 'pt-BR': { weeks: 'Semanas desde o lançamento', week: 'Semana', lim: 'Patamar do financiador · 50%' } })[lang]
+    || { weeks: 'Weeks since launch', week: 'Week', lim: 'Lender’s threshold · 50%' };
 
+  // the threshold is named as the tower's gauge above names it, so the two read as one figure
   // the curve, drawn to the size it is given, so its figures keep the page's sizes on a phone as on a desktop: the
   // threshold, the plan and the axis once a size; the contracts, the shade under them, the reading line and this week's
   // point as the week moves; and at week 48 the pace carried on to the week the threshold falls

@@ -276,8 +276,8 @@ const N = +box.dataset.n, T = +box.dataset.t, MEET = +box.dataset.meet, RES = +b
 const wkEl = document.getElementById('insWk'), nEl = document.getElementById('insN'), phs = [...document.querySelectorAll('#insPh li')];
 const cells = [...sec.querySelectorAll('.ins-stack .rp-c')].map((c) => ({ el: c, r: +c.dataset.r, l: +c.dataset.l, st: '' }));
 const lang = document.documentElement.lang;
-const W = ({ es: { weeks: 'Semanas desde el lanzamiento', week: 'Semana', lim: 'Umbral de preventa' }, 'pt-BR': { weeks: 'Semanas desde o lançamento', week: 'Semana', lim: 'Patamar de pré-venda' } })[lang]
-|| { weeks: 'Weeks since launch', week: 'Week', lim: 'Pre-sale threshold' };
+const W = ({ es: { weeks: 'Semanas desde el lanzamiento', week: 'Semana', lim: 'Umbral del prestamista · 50%' }, 'pt-BR': { weeks: 'Semanas desde o lançamento', week: 'Semana', lim: 'Patamar do financiador · 50%' } })[lang]
+|| { weeks: 'Weeks since launch', week: 'Week', lim: 'Lender’s threshold · 50%' };
 const NS = 'http://www.w3.org/2000/svg';
 const el = (p, tag, a, txt) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; p.appendChild(e); return e; };
 const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('focusable', 'false'); box.appendChild(svg);
