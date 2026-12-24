@@ -94,9 +94,10 @@
 @media (max-width:820px){
   .rise .elev{height:calc(46svh + 38px)}
   
-  .rise .elev::after{content:"";position:absolute;left:0;right:0;top:100%;height:62px;background:linear-gradient(var(--bg) 30px,color-mix(in srgb,var(--bg) 88%,transparent) 40px,color-mix(in srgb,var(--bg) 45%,transparent) 51px,transparent);pointer-events:none}
-  /* (with forced colours the fade is dropped, so the panel ends on a rule over a short solid band instead, and the words
-     passing under it never meet the threshold label) */
+  /* the panel ends on a band of its own ground and a hairline, like the foot of a drawing sheet, so the words passing
+     under it are cut cleanly at the rule and never show through a fade as a ghost */
+  .rise .elev::after{content:"";position:absolute;left:0;right:0;top:100%;height:22px;background:var(--bg);border-bottom:1px solid var(--rule);pointer-events:none}
+  /* (with forced colours the band keeps the system's colours) */
   @media (forced-colors:active){.rise .elev::after{height:6px;background:Canvas;border-bottom:1px solid CanvasText}}
 }
 @media (max-width:820px),(min-width:480px) and (max-width:1040px) and (max-height:500px) and (orientation:landscape){
@@ -804,7 +805,7 @@ html[data-motion=off] .hero.lit .cue i::after{animation:none}
    down and quieter, but it is a required disclosure, so it keeps 4.5:1 at every hour and width (measured worst case
    5.1:1, on the 1363 x 628 laptop at midday) rather than the softest tone the plate would allow */
 .hero .coords{align-items:baseline}
-.hero .coords .cap{flex-basis:100%;margin-top:7px;font-size:12px;letter-spacing:.1em;color:rgba(var(--ivory-rgb),.6)}
+.hero .coords .cap{flex-basis:100%;margin-top:7px;font-size:12px;letter-spacing:.1em;color:rgba(var(--ivory-rgb),.8)}
 /* the hour and the sun are the note's quietest items, read as one reading after the caption: a size down, softer and
    closer together (the clock gives up its gap on its right, so a line that breaks after it keeps its left edge); the air
    lays a little more ink under the note for them, 4.5:1 at least at every hour and width */
@@ -1256,7 +1257,7 @@ html:not(.js) .step{min-height:auto}
    the copy leaves no free corner. */
 .hero .plate-cap{display:none}
 @media (min-width:821px) and (min-height:501px){
-  .hero .plate-cap{display:block;position:absolute;right:var(--gutter);bottom:clamp(18px,3vh,32px);z-index:2;margin:0;pointer-events:none;font:500 11px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:rgba(var(--ivory-rgb),.62);text-shadow:0 0 10px rgba(var(--hero-rgb),.7);opacity:calc(1 - var(--p,0) * 5)}
+  .hero .plate-cap{display:block;position:absolute;right:var(--gutter);bottom:clamp(18px,3vh,32px);z-index:2;margin:0;pointer-events:none;font:500 12px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:rgba(var(--ivory-rgb),.8);text-shadow:0 0 10px rgba(var(--hero-rgb),.7);opacity:calc(1 - var(--p,0) * 5)}
   .hero .coords .cap{display:none}
 }
 /* Below 1200px wide, or 721px tall, the tower's crown stands too far right for the upper corner to stay clear of it:
@@ -1274,11 +1275,11 @@ html:not(.js) .step{min-height:auto}
 @media (max-width:820px){.hero .row .aside{margin-left:0}}
 /* Under the buttons, one line a developer can check in five seconds: what arrives every Monday, and the specimen itself.
    A fact of the method, not a claim about us; quieter than the lede, set off by a short bronze rule. */
-.hero .proof{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-top:clamp(22px,3vh,32px);font-size:14px;line-height:1.5;letter-spacing:.01em;color:rgba(var(--ivory-rgb),.7)}
+.hero .proof{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-top:clamp(22px,3vh,32px);font-size:14px;line-height:1.5;letter-spacing:.01em;color:rgba(var(--ivory-rgb),.84)}
 .hero .proof::before{content:"";flex:0 0 22px;height:1px;align-self:center;background:var(--bronze-300);opacity:.8}
 .hero .proof a{color:var(--ivory)}
 @media (min-width:821px) and (max-height:720px){.hero .proof{margin-top:16px}}
-@media (max-width:820px){.hero .proof{font-size:13.5px}}
+@media (max-width:820px){.hero .proof{font-size:14px}}
 /* The headline about a sixth smaller on a desktop, so the picture takes the room (the still is placed from the copy's
    right edge) and the line reads as said, not announced. */
 @media (min-width:821px) and (min-height:501px){.hero{--t-hero:clamp(44px,min(6.6vw,10.5vh),98px)}}
@@ -1349,6 +1350,12 @@ html:not(.js) .ins-chart{display:none}
   .ins-sub{font-size:14px;margin-top:4px}
   .ins-plan{grid-area:plan;height:auto;align-self:start}
   .ins-stack,.js .ins-stack{height:min(40svh,360px)}
+  /* (drawn this small, the plan's words would fall to 7px: so it keeps them at a readable 12px and names only the floors
+     where a release begins or the building ends, 4, 12, 21 and 34, as a section drawing marks its key levels; the three
+     releases keep their brackets, and the words beside the plan name them) */
+  .ins-stack .rp-t{font-size:21px}
+  .ins-stack text.rp-t:not(.up),.ins-stack .rp-rl{display:none}
+  .ins-stack text.rp-t:is(:nth-of-type(1),:nth-of-type(9),:nth-of-type(18),:nth-of-type(31)){display:inline}
   .ins-wk{grid-area:wk;margin-top:0;padding-top:8px;border-top:1px solid var(--fg);gap:8px;flex-wrap:wrap}
   .ins-wk b{font-size:48px}
   .ins-n{grid-area:n;margin-top:4px;gap:8px;flex-wrap:wrap}.ins-n b{font-size:32px}

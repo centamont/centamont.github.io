@@ -170,17 +170,17 @@ FOLLOW=[('https://www.instagram.com/centamont','Instagram'),('https://www.youtub
 
 W={
  'en':dict(pr='Practice',prd='New development and private client advisory in Miami and New York',of='Office',ofd='Miami, Florida',
-   dr='Drawn',rev='Rev.',lt='Letters',ltd='Write to us',sh='Sheet',set='of 10',gen='General',mk='Markets',ss='Sheets',ssall='All ten sheets',fo='Follow',
+   dr='Drawn',rev='Rev.',lt='Letters',ltd='Write to us',sh='Sheet',set='of 10',part='Part %d of %d',gen='General',mk='Markets',ss='Sheets',ssall='All ten sheets',fo='Follow',
    note='07 to 09 are specimens, with invented figures.',tab=' (opens in a new tab)',en='',
    copy='© 2026 Centamont.',priv='Privacy &amp; accessibility',terms='Terms',cred='Map data © OpenStreetMap contributors',credid='credits',eho='Equal Housing Opportunity',top='Back to top',
    home='/',name='English',hl='en'),
  'es':dict(pr='Especialidad',prd='Asesoría en nuevos desarrollos y a clientes privados en Miami y Nueva York',of='Oficina',ofd='Miami, Florida',
-   dr='Dibujado',rev='Rev.',lt='Cartas',ltd='Escríbanos',sh='Lámina',set='de 10',gen='General',mk='Mercados',ss='Láminas',ssall='Las diez láminas',fo='Síganos',
+   dr='Dibujado',rev='Rev.',lt='Cartas',ltd='Escríbanos',sh='Lámina',set='de 10',part='Parte %d de %d',gen='General',mk='Mercados',ss='Láminas',ssall='Las diez láminas',fo='Síganos',
    note='07 a 09 son muestras, con cifras inventadas.',tab=' (se abre en una pestaña nueva)',en=' (en inglés)',
    copy='© 2026 Centamont.',priv='Privacidad y accesibilidad',terms='Términos',cred='Datos del mapa © colaboradores de OpenStreetMap',credid='creditos',eho='Igualdad de Oportunidades en la Vivienda',top='Volver arriba',
    home='/es/',name='Español',hl='es'),
  'pt':dict(pr='Atuação',prd='Assessoria em lançamentos imobiliários e a clientes privados em Miami e Nova York',of='Escritório',ofd='Miami, Flórida',
-   dr='Desenhado',rev='Rev.',lt='Cartas',ltd='Escreva-nos',sh='Prancha',set='de 10',gen='Geral',mk='Mercados',ss='Pranchas',ssall='As dez pranchas',fo='Siga-nos',
+   dr='Desenhado',rev='Rev.',lt='Cartas',ltd='Escreva-nos',sh='Prancha',set='de 10',part='Parte %d de %d',gen='Geral',mk='Mercados',ss='Pranchas',ssall='As dez pranchas',fo='Siga-nos',
    note='07 a 09 são modelos, com números fictícios.',tab=' (abre em nova aba)',en=' (em inglês)',
    copy='© 2026 Centamont.',priv='Privacidade e acessibilidade',terms='Termos',cred='Dados do mapa © colaboradores do OpenStreetMap',credid='creditos',eho='Igualdade de Oportunidades na Habitação',top='Voltar ao topo',
    home='/pt/',name='Português',hl='pt-BR'),
@@ -214,9 +214,14 @@ def link(en_url,lang,body,cur=False,cls=None):
 
 def dot(d): return ' · '.join(d.split('-'))
 def number(key,part):
+    "The sheet's number; a part of a sheet (a market, a journal note) keeps its sheet's number and names its part below it."
     n=GENERAL.get(key) or '%02d'%NUM[key]
     if '.' in n: a,b=n.split('.'); return a+'<small>.'+b+'</small>'
-    return n+('<small>.%d</small>'%part if part else '')
+    return n
+# how many parts each sheet has, so a part can say which of them it is (Part 1 of 11)
+PARTS={}
+for _k,_p,_t in PAGES.values():
+    if _p: PARTS[_k]=max(PARTS.get(_k,0),_p)
 
 def block(page,lang,key,part,title,revs,letter):
     w=W[lang]; me=url_of(page) if page!='404.html' else None
@@ -224,7 +229,7 @@ def block(page,lang,key,part,title,revs,letter):
     ss='\n'.join(sheet_item(n,k,t,u) for n,k,t,u,_ in SET)
     mk=''.join('<li>%s</li>'%link(u,lang,t[lang],cur=(twin(u,lang)==me)) for u,t in MARKETS)
     fo='\n'.join('        <li><a href="%s" target="_blank" rel="noopener">%s<span class="vh">%s</span></a></li>'%(u,n,w['tab']) for u,n in FOLLOW)
-    of=w['gen'] if key in ('privacy','terms') else w['set']
+    of=w['gen'] if key in ('privacy','terms') else (w['part']%(part,PARTS[key]) if part else w['set'])
     last=revs[-1]
     # the revisions before this one, newest first, in the sheet's own cell where it stands two rows tall
     rv=''.join('<li><span>%s %d</span><time datetime="%s">%s</time></li>'%(w['rev'],i+1,d,dot(d)) for i,d in list(reversed(list(enumerate(revs[:-1]))))[:3])

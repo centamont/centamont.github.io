@@ -38,7 +38,7 @@
   --leaf:#1C1E23;
   /* the fixed colors as channels, for the hairlines and veils that set them at a fraction */
   --ink-rgb:20,22,26; --ivory-rgb:244,240,232; --bronze-rgb:184,151,106; --bronze-300-rgb:213,179,130;
-  --bg:#F4F0E8; --sheet:#FAF7F1; --fg:#14161A; --muted:#4A463F; --faint:#5F594F; --rule:#D6CDBB;
+  --bg:#F4F0E8; --sheet:#FAF7F1; --fg:#14161A; --muted:#4A463F; --faint:#56514A; --rule:#D6CDBB;
   /* a drawing's gridlines and tracks: the rule by day; at night a step lighter, so they keep the same faint presence on the dark sheet */
   --grid:#D6CDBB;
   /* the mark (--seal) takes one colour on each ground, wherever it appears (the header, the icons, the share cards): ink on
@@ -83,11 +83,11 @@
 @media (min-width:521px) and (max-width:820px){:root{--t-chapter:clamp(40px,7.2vw,56px);--t-spread:clamp(44px,7.6vw,60px)}}
 @media (max-width:520px){:root{--t-hero:clamp(44px,12.3vw,50px);--t-display:clamp(44px,12.3vw,50px);--t-spread:clamp(38px,10.8vw,44px);--t-chapter:clamp(34px,10vw,40px);--t-section:clamp(34px,10vw,40px);--t-head:clamp(26px,7.4vw,30px);--t-big:21px}}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#1B1E23; --sheet:#21252A; --fg:#EDE7DC; --muted:#C2BBAF; --faint:#ABA498; --rule:#2F3236; --grid:#45494F;
+  --bg:#1B1E23; --sheet:#21252A; --fg:#EDE7DC; --muted:#C2BBAF; --faint:#B5AFA3; --rule:#2F3236; --grid:#45494F;
   --accent:var(--bronze-300); --seal:var(--bronze-500); --sold:var(--bronze-500); --line:#EDE7DC; --sold-line:var(--bronze-600); --patina:var(--patina-300); --leaf:#17191D; --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M.5.5 5 5 9.5.5' fill='none' stroke='%23D5B382'/%3E%3C/svg%3E");
   --band:#090A0C; --band-rule:#2A2D31; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#1B1E23; --sheet:#21252A; --fg:#EDE7DC; --muted:#C2BBAF; --faint:#ABA498; --rule:#2F3236; --grid:#45494F;
+  --bg:#1B1E23; --sheet:#21252A; --fg:#EDE7DC; --muted:#C2BBAF; --faint:#B5AFA3; --rule:#2F3236; --grid:#45494F;
   --accent:var(--bronze-300); --seal:var(--bronze-500); --sold:var(--bronze-500); --line:#EDE7DC; --sold-line:var(--bronze-600); --patina:var(--patina-300); --leaf:#17191D; --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M.5.5 5 5 9.5.5' fill='none' stroke='%23D5B382'/%3E%3C/svg%3E");
   --band:#090A0C; --band-rule:#2A2D31; color-scheme:dark}
 
@@ -155,6 +155,12 @@ p{margin:0;text-wrap:pretty}
 
 /* Header */
 header.site{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--rule)}
+/* (under the header's rule a short haze of the page's own ground, so whatever passes under it, a dark button or a heading,
+   softens into the header rather than standing as a hard slice of colour under the mark; over a dark band or the hero,
+   where the header takes their colour, it has none) */
+header.site{box-shadow:0 10px 12px -6px var(--bg)}
+.js header.site:is(.over:not(.lk),.ink-foot,.top){box-shadow:none}
+@media (forced-colors:active){header.site{box-shadow:none}}
 /* On a phone the header steps aside while the reader reads on down the page (site.js marks html.hdr-off) and comes back at
    the first move up; the sticky drawings under it rise with it, through --hdr. The scroll padding keeps the header's
    height even while it is away: whatever brings a place into view at the top (a focus moving back up the page, the
@@ -456,6 +462,9 @@ h2{font-size:clamp(38px,4.6vw,64px);font-weight:300;max-width:16ch;letter-spacin
 /* each step's numeral at display size, sliding in as the step arrives; the steps before and after it keep a steady ghost */
 .step h3::before{content:counter(st,decimal-leading-zero);display:block;width:max-content;font:300 var(--t-num)/.8 var(--display);letter-spacing:-.03em;color:var(--accent);margin:0 0 .12em -.06em;font-variant-numeric:lining-nums tabular-nums;opacity:.2;transform:translateX(-.22em);transition:opacity .6s var(--ease-out),transform .6s var(--ease-out)}
 .step.on h3::before{opacity:1;transform:none}
+/* (a step still to come keeps its numeral back until it arrives, so no half numeral ever stands faint at the foot of the
+   window, cut by the screen's edge beside the drawing's caption; the steps already read keep their steady ghost) */
+html.js .step.on ~ .step h3::before{opacity:0}
 /* Beside the tower a step turns as one: its numeral, heading and words take the ink together, on the same clock, as the
    drawing takes the step, and stand back together as it moves on, so a step still to come (or already read) never shows
    full ink under a ghost numeral, and two steps never compete in one window. The words stand back to the faint tone, which
@@ -485,9 +494,8 @@ h2{font-size:clamp(38px,4.6vw,64px);font-weight:300;max-width:16ch;letter-spacin
   
   /* On a phone the drawing owns the sticky panel: the caption is one line above it and the gauge one line below, so
      the canvas keeps the height (the model refits to it). The panel ends on a foot of its own ground 10px under the
-     threshold label, then a band of that ground a full line deep (30px), so no glyph is ever cut by the panel's edge,
-     then a long, eased fade (32px, more than a line, as the sideways curve heading's band has), so the words passing
-     under it have all but dissolved before they reach the band, never cut and never read as the gauge's. */
+     threshold label, then a band of that ground (22px) closed by a hairline, so the words passing under it are cut
+     cleanly at the rule, never left showing through a fade, and never read as the gauge's. */
   .elev{top:var(--hdr);z-index:2;padding:6px var(--gr) 0 var(--gl);margin-inline:calc(var(--gl) * -1) calc(var(--gr) * -1);background:var(--bg);gap:4px}
   
   
