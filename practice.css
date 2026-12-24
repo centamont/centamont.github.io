@@ -305,7 +305,7 @@ html:not(.js) .curve + .cv-method,.js .curve:not(.ready) + .cv-method{display:no
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pc-light::before{background:linear-gradient(rgba(var(--bronze-300-rgb),.44),rgba(var(--bronze-300-rgb),.2))}}
 @supports not (overflow-x:clip){.pc-light{left:0;width:100%}}
 .pc .pc-steps{position:relative}
-.pc-steps{margin-top:clamp(64px,8vw,120px);display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:24px clamp(32px,6vw,96px);border-top:1px solid var(--fg);padding-top:clamp(24px,3vw,36px)}
+.pc-steps{margin-top:clamp(56px,6.4vw,92px);display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:24px clamp(32px,6vw,96px);border-top:1px solid var(--fg);padding-top:clamp(24px,3vw,36px)}
 .pc-steps h2{font-size:clamp(30px,3vw,44px);max-width:none}
 .pc-steps ol{list-style:none;margin:0;padding:0}
 .pc-steps li{display:grid;grid-template-columns:max(56px,3.12em) minmax(0,1fr);align-items:baseline;gap:4px 0;padding:22px 0;border-bottom:1px solid var(--rule)}
@@ -315,7 +315,8 @@ html:not(.js) .curve + .cv-method,.js .curve:not(.ready) + .cv-method{display:no
 .pc-rule{grid-column:2;margin:0;padding-left:max(56px,3.12em);max-width:calc(34em + max(56px,3.12em));color:var(--muted)}
 .pc-rule b{display:block;font-family:var(--display);font-weight:400;font-size:clamp(23px,2vw,28px);line-height:1.25;color:var(--fg);margin-bottom:4px}
 @media (max-width:820px){.pc-rule{grid-column:1}}
-.pc-write{position:relative;margin-top:clamp(56px,7vw,104px);padding-top:clamp(28px,3vw,40px);border-top:1px solid var(--fg)}
+.page:has(> .wrap > .pc-write:last-child){padding-bottom:clamp(56px,6vw,88px)}
+.pc-write{position:relative;margin-top:clamp(48px,5.6vw,84px);padding-top:clamp(28px,3vw,40px);border-top:1px solid var(--fg)}
 .pc-write .big{max-width:26ch}
 .pc-write .letter{margin-top:clamp(28px,3.4vw,44px);border-top:0;padding-top:0}
 .pc-sheet,.pc-covers{margin-top:clamp(64px,8vw,120px)}
@@ -342,7 +343,7 @@ html:not(.js) .curve + .cv-method,.js .curve:not(.ready) + .cv-method{display:no
 .pc-covers .pc-mk li:first-child{padding-top:0;border-top:0}
 @media (max-width:820px){.pc-mk > div{grid-template-columns:minmax(0,1fr)}.pc-mk > div > :not(h3){grid-column:1}.pc-mk h3{grid-row:auto}}
 @media (max-width:560px){.pc-funnel{grid-template-columns:repeat(2,minmax(0,1fr))}.pc-sheet .pc-funnel li:nth-child(3){border-left:0;padding-left:0}.pc-sheet .pc-funnel li:nth-child(n+3){border-top:1px solid var(--rule)}}
-.adv-std,.adv-seats{margin-top:clamp(64px,8vw,120px)}
+.adv-std,.adv-seats{margin-top:clamp(56px,6.4vw,92px)}
 .adv-mk{display:grid;justify-items:start;min-width:0}
 .adv-mk table{width:100%;border-collapse:collapse;font-variant-numeric:lining-nums tabular-nums}
 .adv-mk :is(th,td){text-align:left;vertical-align:baseline;padding:18px clamp(14px,3vw,40px) 18px 0;border-bottom:1px solid var(--rule)}
@@ -539,7 +540,7 @@ html.js .pc-nojs{display:none}
 .dv-get b{font-family:var(--display);font-weight:400;font-size:clamp(23px,2vw,28px);line-height:1.25;color:var(--fg)}
 .dv-get span{color:var(--muted);max-width:34em}
 .dv-get .more{justify-self:start;margin-top:4px}
-.dv-recv{margin-top:clamp(64px,8vw,120px);padding-top:clamp(24px,3vw,36px);border-top:1px solid var(--fg)}
+.dv-recv{margin-top:clamp(56px,6.4vw,92px);padding-top:clamp(24px,3vw,36px);padding-bottom:0;border-top:1px solid var(--fg)}
 .dv-recv-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 32px}
 .dv-recv h2{font-size:clamp(30px,3vw,44px);max-width:none}
 .dv-sheets{list-style:none;margin:0;padding:0}

@@ -141,7 +141,7 @@ document.addEventListener('DOMContentLoaded',function(){
   // light rather than a shelf.
   // A phone shows the photograph whole above the copy and needs none. The still's left edge stands AIR.gap px left of the
   // copy's right edge, so the air has room to brighten into the photograph before the shaft.
-  const AIR={from:440,to:600,horizon:612,bay:800,bayK:.56,keep:120,give:300,ink:[.8,.52],veil:.4,fall:380,gap:50,head:[.66,.52,280,.62,360],lede:[.8,.7,240,1,240],note:[.62,.52,160,.62,360],seam:300};
+  const AIR={from:440,to:600,horizon:612,bay:800,bayK:.56,keep:120,give:300,ink:[.8,.52],veil:.4,fall:380,gap:50,head:[.66,.52,280,.62,360],lede:[.8,.7,380,1,320],note:[.62,.52,160,.62,360],seam:300};
   let air=null,airAt=null,airRows=null,airKey='';
   // (any filter the stylesheet lays on the photograph, read off the canvas, whose pixels come unfiltered: saturate sepia
   // contrast brightness, the first two as one matrix; none today, since the stills carry their own grade)
