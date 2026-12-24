@@ -10,10 +10,7 @@ import AxeBuilder from '@axe-core/playwright';
 const sections = [
   ['services', 'One firm, from the first sketch to the last closing'],
   ['developers', 'Your building, sold as if it were the only one we have'],
-  ['weekly', 'One building, measured every week'],
-  ['clients', 'Residences chosen for one buyer, some before they reach the market'],
   ['markets', 'South Florida and New York first'],
-  ['house', 'Centum, a hundred'],
   ['contact', 'Write to the partners'],
 ];
 
@@ -94,8 +91,9 @@ test('home renders cleanly', async ({ page }, info) => {
   // Link previews have a title, description and image.
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /og\.jpg(\?v=\d+)?$/);
 
-  // The drawing says it is an illustration.
-  await expect(page.locator('.elev figcaption')).toContainText('Illustration, not a real project');
+  // The sheet and the picture say they are a specimen and an illustration.
+  await expect(page.locator('#weekly figcaption')).toContainText('invented figures');
+  await expect(page.locator('.shot-fig figcaption')).toContainText('Not a real project');
 
   expect(errors).toEqual([]);
   await page.screenshot({ path: info.outputPath('first-view.png') });
@@ -126,8 +124,8 @@ test('menu reaches every section', async ({ page, isMobile }) => {
 });
 
 // A far jump never flies the page through its drawings: it lands at once, the address takes the section, the focus goes
-// to the section's heading, and the story's drawing shows the stage of where the reader now is.
-test('a far jump lands on its heading with the story in step', async ({ page, isMobile }) => {
+// to the section's heading.
+test('a far jump lands on its heading', async ({ page, isMobile }) => {
   await page.goto('/');
   if (isMobile) await page.getByRole('button', { name: 'Menu' }).click();
   await page.locator('nav.main a[href="#contact"]').click();
@@ -135,23 +133,17 @@ test('a far jump lands on its heading with the story in step', async ({ page, is
   await expect(page.locator('#contact h2.display')).toBeInViewport();
   expect(new URL(page.url()).hash).toBe('#contact');
   if (isMobile) await expect(page.locator('nav.main')).toBeHidden();
-  // (the header's Developers and the first practice's link lead to the developer page; on the home page the hero's own
-  // button leads to the story, and it is pressed where it stands, far above, so the jump is a far one)
-  await page.locator('#top .row a[href="#developers"]').dispatchEvent('click');
-  await expect(page.locator('#developers h2')).toBeFocused();
-  await expect(page.locator('#stageName')).toHaveText('First sketch');
   await page.locator('a.totop').click();
-  await expect(page.locator('.hero h1')).toBeFocused();
+  await expect(page.locator('#top h1')).toBeFocused();
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
   expect(new URL(page.url()).hash).toBe('#top');
 });
 
-// A jump lands a place's top at the header's foot, and the header takes that place's ground: the private door's ink, and
-// the sheet for the places after the door and the name.
+// A jump lands a place's top at the header's foot, and the header takes that place's ground: the sheet for the letter.
 test('the header lands on the ground of the place it lands on', async ({ page, isMobile }) => {
   await page.goto('/');
-  // (the private door from the hero's button, the close from the header's Contact)
-  for (const [id, ink, from] of [['clients', true, '.hero a[href="#clients"]'], ['contact', false, 'nav.main a[href="#contact"]']]) {
+  // (the close from the header's Contact)
+  for (const [id, ink, from] of [['contact', false, 'nav.main a[href="#contact"]']]) {
     if (isMobile && from.startsWith('nav')) await page.getByRole('button', { name: 'Menu' }).click();
     await page.locator(from).click();
     await expect.poll(() => page.evaluate((id) => Math.round(document.getElementById(id).getBoundingClientRect().top), id)).toBe(64);
@@ -168,69 +160,15 @@ test('only two section headlines rise on the home page', async ({ page }) => {
   await expect(page.locator('#contact h2.display')).toHaveClass(/tx-rise/);
 });
 
-test('the building rises as the story scrolls', async ({ page }, info) => {
-  await page.goto('/');
-  const built = async () => +(await page.locator('#tower').getAttribute('data-built'));
-  const sold = async () => +(await page.locator('#tower').getAttribute('data-sold'));
-  expect(await built()).toBe(0);
-
-  const steps = page.locator('#steps .step');
-  await steps.nth(3).scrollIntoViewIfNeeded();
-  // (puts the reading line, mid-window on a desktop and 63% down a phone, f of the way through Ground broken)
-  const through = (f) => page.evaluate((f) => {
-    const s = document.querySelectorAll('#steps .step')[3];
-    window.scrollTo(0, s.getBoundingClientRect().top + scrollY + s.offsetHeight * f - innerHeight * (innerWidth <= 820 ? 0.63 : 0.5));
-  }, f);
-  await through(0.06);
-  // Ground broken: the lender's 50% threshold is met (32 of 62 residences under contract), then ground breaks (the podium framed)
-  await expect.poll(built).toBe(3);
-  await expect.poll(sold).toBe(32);
-  // and the gauge reads what the drawing shows once it settles
-  await expect.poll(() => page.locator('#gS').textContent()).toBe('32');
-  await expect.poll(() => page.locator('#gB').textContent()).toBe('03');
-  await page.waitForTimeout(1200);
-  await page.screenshot({ path: info.outputPath('rising.png') });
-  // reading on, the frame climbs with the reader: part way through the step it stands part way up
-  await through(0.5);
-  await expect.poll(built).toBeGreaterThan(8);
-  expect(await built()).toBeLessThan(30);
-  // and at the step's foot it stands as Topped off has it, so nothing jumps there
-  await through(0.995);
-  await expect.poll(built).toBe(34);
-  await expect.poll(sold).toBe(46);
-  // reading back up takes it down again
-  await through(0.06);
-  await expect.poll(built).toBe(3);
-
-  await page.evaluate(() => {
-    const s = document.querySelectorAll('#steps .step')[5];
-    window.scrollTo(0, s.getBoundingClientRect().top + scrollY + s.offsetHeight / 2 - innerHeight / 2);
-  });
-  // every residence sold, the penthouses with them; the podium and crown levels are never for sale
-  await expect.poll(sold).toBe(62);
-  await expect.poll(() => page.locator('#gS').textContent()).toBe('62');
-});
-
-// The instrument: reading down the pinned section moves its week from launch to week 48, and the plan, the count and
-// the curve move with it, all from tools/building.py's one building (30 of 62 under contract and 2 reserved at week 48).
-for (const [path, unit] of [['/', 'weeks since launch'], ['/es/', 'semanas desde el lanzamiento'], ['/pt/', 'semanas desde o lançamento']]) {
-  test(`the instrument follows the reader from launch to week 48 (${path})`, async ({ page }, info) => {
+// The instrument is the home's first screen: it runs from launch to week 48 once as the page opens, and its slider
+// takes it to any week; the plan, the count and the curve move with it, all from tools/building.py's one building (30
+// of 62 under contract and 2 reserved at week 48).
+for (const [path, unit] of [['/', 'of 62 residences under contract'], ['/es/', 'de 62 residencias bajo contrato'], ['/pt/', 'de 62 residências sob contrato']]) {
+  test(`the instrument runs to week 48 and follows its slider (${path})`, async ({ page }, info) => {
     await page.goto(path);
-    await expect(page.locator('.ins-wk span')).toHaveText(unit);
-    const at = (f) => page.evaluate((f) => {
-      document.documentElement.style.scrollBehavior = 'auto';
-      const s = document.getElementById('weekly');
-      scrollTo(0, s.getBoundingClientRect().top + scrollY + (s.offsetHeight - innerHeight) * f);
-    }, f);
+    await expect(page.locator('.sh-n span')).toHaveText(unit);
     const cells = (c) => page.locator(`.ins-stack .rp-c.${c}`).count();
-    await at(0);
-    await expect(page.locator('#insWk')).toHaveText('0');
-    await expect(page.locator('#insN')).toHaveText('0');
-    expect(await cells('sold')).toBe(0);
-    // launch: release one (the middle floors, 18 residences) open, release two waiting, release three held
-    expect(await cells('open')).toBe(18);
-    await at(1);
-    await expect(page.locator('#insWk')).toHaveText('48');
+    await expect(page.locator('#insWk')).toHaveText('48', { timeout: 8000 });
     await expect(page.locator('#insN')).toHaveText('30');
     expect(await cells('sold')).toBe(30);
     expect(await cells('res')).toBe(2);
@@ -244,9 +182,14 @@ for (const [path, unit] of [['/', 'weeks since launch'], ['/es/', 'semanas desde
     await expect(page.locator('#insCurve svg .rp-proj')).toHaveCount(1);
     await expect(page.locator('#insCurve')).toHaveAttribute('aria-label', /.+/);
     if (path === '/') await page.screenshot({ path: info.outputPath('instrument.png') });
-    // reading back up takes the week back with it
-    await at(0.3);
-    await expect.poll(async () => +(await page.locator('#insWk').textContent())).toBeLessThan(48);
+    // the slider takes it back to launch: release one (the middle floors, 18 residences) open, nothing sold
+    await page.locator('#insRange').fill('0');
+    await expect(page.locator('#insWk')).toHaveText('0');
+    await expect(page.locator('#insN')).toHaveText('0');
+    expect(await cells('sold')).toBe(0);
+    expect(await cells('open')).toBe(18);
+    await page.locator('#insRange').fill('24');
+    await expect(page.locator('#insWk')).toHaveText('24');
   });
 }
 
@@ -360,104 +303,7 @@ test('first visit plays the intro, then reveals the page', async ({ page }, info
   await page.goto('/');
   await expect(page.locator('html')).toHaveClass(/intro-on/);
   await expect(page.locator('html')).not.toHaveClass(/intro-on/, { timeout: 5000 });
-  await expect(page.locator('#heroModel')).toHaveAttribute('data-built', '34');
-});
-
-// The hero's tower is rendered in WebGL2 (tower3d.js) under one of its photographed stills where a real GPU can afford it
-// (tools/plates.mjs asks for one still by name); the test browser's GPU is emulated in software, which the renderer
-// declines, so the test asks for it outright. It takes over from the drawing without an error, and the drawing alone
-// stands where it is not asked for. (In a window narrower than the desktop hero, so the render stays in view.)
-test('hero tower renders in 3D under a still when asked, and is drawn otherwise', async ({ page }, info) => {
-  test.skip(info.project.name !== 'desktop', 'one engine is enough');
-  const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  await page.setViewportSize({ width: 1100, height: 720 });
-  await page.addInitScript(() => { window.__cmForce3D = true; window.__cmStill = 'day'; });
-  await page.goto('/');
-  await expect(page.locator('#heroModel')).toHaveAttribute('data-render', '3d', { timeout: 20000 });
-  // once it has faded in, the sky stands behind it as the canvas's background, or is laid on the canvas under the
-  // photograph if that has taken over already (without the intro the tower stands finished at once, so it soon does)
-  await expect.poll(() => page.locator('#heroModel').evaluate((c) => (c.dataset.still ? 'still' : c.style.backgroundImage)), { timeout: 10000 }).toMatch(/linear-gradient|still/);
-  expect(errors).toEqual([]);
-  const plain = await page.context().newPage();
-  await plain.setViewportSize({ width: 1100, height: 720 });
-  await plain.goto('/');
-  await expect(plain.locator('#heroModel')).toHaveAttribute('data-built', '34');
-  await plain.waitForTimeout(3000);
-  await expect(plain.locator('#heroModel')).not.toHaveAttribute('data-render', '3d');
-  expect(await plain.locator('#heroModel').evaluate((c) => c.style.backgroundImage)).toBe('');
-  await plain.close();
-});
-
-// Once built, the finished tower is a photograph of this hour (hero/night-*.webp after dark, the golden hour's
-// hero/gold-*.webp through the day),
-// fetched once the page has loaded (at once where there is no intro), on a phone as on a desktop: one file, whichever the
-// screen. The developer story below stays drawn, with no photograph. Beside it on a desktop the still's own light runs
-// under the copy (the air); a phone has none. No count of sales stands over it: the tower is not a real project.
-test('the hero shows this hour\'s photograph of the tower: night after dark, gold by day', async ({ page }, info) => {
-  const wide = info.project.name === 'desktop';
-  const asked = [];
-  page.on('request', (r) => /\/hero\/[a-z0-9-]+\.webp$/.test(r.url()) && asked.push(r.url()));
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.clock.install({ time: new Date('2026-10-24T05:41:00Z') });
-  await page.goto('/');
-  const hero = page.locator('#heroModel');
-  await expect(hero).toHaveAttribute('data-built', '34');
-  await expect(hero).toHaveAttribute('data-still', 'night', { timeout: 20000 });
-  if (wide) {
-    await expect(page.locator('#top')).toHaveClass(/\baired\b/);
-    await expect(page.locator('.hero-air')).toBeVisible();
-  } else {
-    // a phone shows the photograph whole above the copy: no air
-    await expect(page.locator('#top')).not.toHaveClass(/\baired\b/);
-  }
-  await page.evaluate(() => { const s = document.querySelector('#steps .step:last-child'); scrollTo(0, s.getBoundingClientRect().top + scrollY - innerHeight * 0.3); });
-  await page.waitForTimeout(1500);
-  await expect(page.locator('.rise .elev img')).toHaveCount(0);
-  expect(asked).toHaveLength(1);
-  const day = await page.context().newPage();
-  const dayAsked = [];
-  day.on('request', (r) => /\/hero\/[a-z0-9-]+\.webp$/.test(r.url()) && dayAsked.push(r.url()));
-  await day.emulateMedia({ reducedMotion: 'reduce' });
-  await day.clock.install({ time: new Date('2026-10-24T17:00:00Z') });
-  await day.goto('/');
-  await expect(day.locator('#heroModel')).toHaveAttribute('data-built', '34');
-  await expect(day.locator('#heroModel')).toHaveAttribute('data-still', 'gold', { timeout: 20000 });
-  if (wide) await expect(day.locator('#top')).toHaveClass(/\baired\b/);
-  expect(dayAsked).toHaveLength(1);
-  expect(dayAsked[0]).toMatch(/\/hero\/gold-[12]x\.webp$/);
-  await day.close();
-});
-
-// The photograph stands full bleed: on a phone it runs the screen's width under the caption line, the crown below the
-// caption and the copy under the podium (the plate's old square cut once came out empty there), and on a desktop no
-// loupe opens over it (it has no structure behind its glass to show).
-test('the hero photograph fills the phone\'s width and takes no loupe', async ({ browser }, info) => {
-  test.skip(info.project.name !== 'desktop', 'each window size is opened here');
-  for (const [width, height] of [[390, 844], [390, 664], [768, 1024], [1363, 628]]) {
-    const phone = width <= 820;
-    const ctx = await browser.newContext({ viewport: { width, height }, isMobile: phone, hasTouch: phone, reducedMotion: 'reduce', baseURL: info.project.use.baseURL });
-    const page = await ctx.newPage();
-    await page.clock.install({ time: new Date('2026-10-24T17:00:00Z') });
-    await page.goto('/');
-    const hero = page.locator('#heroModel');
-    await expect(hero).toHaveAttribute('data-still', 'gold', { timeout: 20000 });
-    const m = await page.evaluate(() => {
-      const c = document.getElementById('heroModel'), v = (k) => parseFloat(c.style.getPropertyValue(k)), h = document.getElementById('top');
-      return { plated: h.classList.contains('plated'), clip: c.style.clipPath, m1: v('--m1'), m2: v('--m2'), w: c.clientWidth, foot: parseFloat(h.style.getPropertyValue('--plate-foot')), note: document.querySelector('.hero .coords').getBoundingClientRect().bottom, h1: document.querySelector('.hero h1').getBoundingClientRect().top };
-    });
-    expect(m.plated, `${width}x${height}`).toBe(true);
-    expect(m.clip, `${width}x${height}`).toBe('');
-    expect(m.m2 - m.m1, `${width}x${height}: the photograph's open band`).toBeGreaterThan(phone ? 180 : 300);
-    if (phone) {
-      expect(m.foot, `${width}x${height}: the podium under the caption`).toBeGreaterThan(m.note + 150);
-      expect(m.h1, `${width}x${height}: the headline under the podium`).toBeGreaterThanOrEqual(m.foot - 25);
-    } else {
-      await page.mouse.move(width * 0.75, height * 0.3);
-      await expect(page.locator('.hero')).not.toHaveClass(/loupe/);
-    }
-    await ctx.close();
-  }
+  await expect(page.locator('#insWk')).toHaveText('48', { timeout: 8000 });
 });
 
 // The motion switch is a setting, not a section: on a wide screen it stands in the footer's legal line, written out,
@@ -521,12 +367,12 @@ test('the intro waits for no one on a phone or a deep link', async ({ page }, in
   await page.addInitScript(() => sessionStorage.removeItem('cm-intro'));
   await page.goto(info.project.name === 'desktop' ? '/#markets' : '/');
   await expect(page.locator('html')).not.toHaveClass(/intro-on/);
-  await expect(page.locator('#heroModel')).toHaveAttribute('data-built', '34');
+  await expect(page.locator('#top h1')).toBeVisible();
 });
 
-// Both buttons stand above the fold of the first screen, in every language (the Spanish and Portuguese lines run longer),
+// The first screen's action stands above the fold of the first screen, in every language (the Spanish and Portuguese lines run longer),
 // on phones and desktops alike, once the headline and its row have risen into place.
-test('the hero buttons stand above the fold', async ({ browser }, info) => {
+test('the first screen\'s action stands above the fold', async ({ browser }, info) => {
   test.skip(info.project.name !== 'desktop', 'each window size is opened here, so one project covers them all');
   test.setTimeout(120000);
   for (const [width, height] of [[390, 844], [412, 915], [1024, 768], [1180, 820], [1280, 720], [1440, 900]]) {
@@ -536,9 +382,7 @@ test('the hero buttons stand above the fold', async ({ browser }, info) => {
     const page = await ctx.newPage();
     for (const path of ['/', '/es/', '/pt/']) {
       await page.goto(path);
-      await expect(page.locator('#heroModel')).toHaveAttribute('data-built', '34');
-      const row = page.locator('.hero .row');
-      await row.evaluate((r) => Promise.all([r, ...r.parentElement.querySelectorAll('h1 .ln > span, .lede')].flatMap((e) => e.getAnimations()).map((a) => a.finished)));
+      const row = page.locator('#top .row');
       const bottom = await row.evaluate((r) => Math.max(...[...r.querySelectorAll('.btn')].map((b) => b.getBoundingClientRect().bottom), r.getBoundingClientRect().bottom));
       expect(bottom, `${path} at ${width}x${height}`).toBeLessThanOrEqual(height);
     }
@@ -548,7 +392,7 @@ test('the hero buttons stand above the fold', async ({ browser }, info) => {
 
 test('the drawings arrive and say what they show', async ({ page }) => {
   await page.goto('/');
-  for (const sel of ['.doorway', '#chart', '#ruler']) {
+  for (const sel of ['#chart']) {
     await page.locator(sel).scrollIntoViewIfNeeded();
     await expect(page.locator(sel)).toHaveClass(/\bin\b/);
   }
@@ -1096,13 +940,13 @@ test('inline scripts are published without their notes', async ({}, info) => {
     }
   }
   expect(noted, 'move the commented script into _src/inline/ and mark it data-source').toEqual([]);
-  expect(sourced).toBeGreaterThanOrEqual(10);
+  expect(sourced).toBeGreaterThanOrEqual(7);
 });
 
 // The markets maps on the home pages and the markets hub place their plain layers (state lines, borders, the world
-// inset, the survey's coast and islands) from one cached drawing, media/maps.svg, and the Spanish and Portuguese home pages read their sun note's words from the page's language.
+// inset, the survey's coast and islands) from one cached drawing, media/maps.svg.
 test('the markets maps draw their coastlines from the shared drawing', async ({ page }) => {
-  for (const [path, sun] of [['/', /^Sun /], ['/markets.html', null], ['/es/', /^Sol /], ['/pt/mercados.html', null]]) {
+  for (const path of ['/', '/markets.html', '/es/', '/pt/mercados.html']) {
     await page.goto(path);
     await page.locator('.chart .map').scrollIntoViewIfNeeded();
     // masks and clip paths draw from the page's own land; only plain layers come from the shared file
@@ -1110,7 +954,6 @@ test('the markets maps draw their coastlines from the shared drawing', async ({ 
     for (const sel of ['.chart .ov use.lnd', '.chart .ov use.st', '.chart .ov use.wo', '.chart .sv .coast use', '.chart .sv .isle use']) {
       await expect.poll(() => page.locator(sel).first().evaluate((u) => Math.round(u.getBBox().width)), `${path} ${sel}`).toBeGreaterThan(20);
     }
-    if (sun) await expect(page.locator('#sunline')).toHaveText(sun);
   }
 });
 
@@ -1194,7 +1037,7 @@ test('phones can pause the motion from the menu', async ({ page, isMobile }) => 
 test('reduced motion leaves nothing running', async ({ page, isMobile }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  for (const sel of ['.facade', '#chart']) {
+  for (const sel of ['#chart']) {
     await page.locator(sel).scrollIntoViewIfNeeded();
     await expect(page.locator(sel)).toHaveClass(/\bin\b/);
   }
@@ -1242,9 +1085,9 @@ test.describe('switches and script hygiene', () => {
     page.on('console', (m) => /Trusted Type|Content Security Policy/i.test(m.text()) && violations.push(m.text()));
     await page.goto('/');
     expect(await page.evaluate(() => { try { document.createElement('div').innerHTML = '<b>x</b>'; return 'parsed'; } catch (e) { return e.name; } })).toBe('TypeError');
-    // the instrument's figures and sentences are set as text; reading through it leaves no markup behind
-    await page.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; const s = document.getElementById('weekly'); scrollTo(0, s.getBoundingClientRect().top + scrollY + s.offsetHeight / 2); });
-    await expect.poll(async () => +(await page.locator('#insWk').textContent())).toBeGreaterThan(0);
+    // the instrument's figures and sentences are set as text; moving it leaves no markup behind
+    await page.locator('#insRange').fill('20');
+    await expect(page.locator('#insWk')).toHaveText('20');
     expect(await page.locator('#insWk *, #insN *').count()).toBe(0);
     expect(violations).toEqual([]);
   });
@@ -1353,18 +1196,6 @@ test.describe('every page in the sitemap', () => {
       expect(r.over, path).toBeLessThanOrEqual(0);
       expect(r.menu, path).toBeLessThanOrEqual(320);
     }
-  });
-
-  // With motion reduced the story's drawing changes stage without animating; a jump from past the story back to
-  // its start must still bring the first stage back, not leave the last one beside step 01.
-  test('a jump back to the story shows its first stage with reduced motion', async ({ page, isMobile }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/');
-    const [y0, y1] = await page.evaluate(() => [document.getElementById('developers').offsetTop, document.getElementById('markets').offsetTop]);
-    for (let y = y0; y <= y1; y += 160) { await page.evaluate((y) => scrollTo({ top: y, behavior: 'instant' }), y); await page.waitForTimeout(25); }
-    await expect(page.locator('#stageName')).not.toHaveText('First sketch');
-    await page.locator('#top .row a[href="#developers"]').dispatchEvent('click');
-    await expect(page.locator('#stageName')).toHaveText('First sketch');
   });
 
   test('the empty lot on the 404 stays inside its cell', async ({ page }) => {
