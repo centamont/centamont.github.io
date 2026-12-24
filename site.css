@@ -294,6 +294,7 @@ h2{font-size:clamp(38px,4.6vw,64px);font-weight:300;max-width:16ch;letter-spacin
 .step h3::before{content:counter(st,decimal-leading-zero);display:block;width:max-content;font:300 var(--t-num)/.8 var(--display);letter-spacing:-.03em;color:var(--accent);margin:0 0 .12em -.06em;font-variant-numeric:lining-nums tabular-nums;opacity:.2;transform:translateX(-.22em);transition:opacity .6s var(--ease-out),transform .6s var(--ease-out)}
 .step.on h3::before{opacity:1;transform:none}
 html.js .step.on ~ .step h3::before{opacity:0}
+@media (max-width:820px) and (not ((min-width:480px) and (max-height:500px) and (orientation:landscape))){html.js .step h3::before,html.js .step.on ~ .step h3::before{opacity:1}}
 @media screen and (min-width:821px) and (forced-colors:none),screen and (min-width:480px) and (max-width:820px) and (max-height:500px) and (orientation:landscape) and (forced-colors:none){
   html.js .step :is(h3,p,li){transition:color .6s var(--ease-out)}
   html.js .step .more{transition:--ul-a 240ms var(--ease-out),--ul-b 300ms var(--ease-out),color .6s var(--ease-out)}

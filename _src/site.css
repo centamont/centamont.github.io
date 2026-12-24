@@ -465,6 +465,9 @@ h2{font-size:clamp(38px,4.6vw,64px);font-weight:300;max-width:16ch;letter-spacin
 /* (a step still to come keeps its numeral back until it arrives, so no half numeral ever stands faint at the foot of the
    window, cut by the screen's edge beside the drawing's caption; the steps already read keep their steady ghost) */
 html.js .step.on ~ .step h3::before{opacity:0}
+/* (on a phone held upright the steps pass one at a time under the drawing and keep their ink, so each keeps its numeral
+   in full ink too, and the next step arrives already numbered) */
+@media (max-width:820px) and (not ((min-width:480px) and (max-height:500px) and (orientation:landscape))){html.js .step h3::before,html.js .step.on ~ .step h3::before{opacity:1}}
 /* Beside the tower a step turns as one: its numeral, heading and words take the ink together, on the same clock, as the
    drawing takes the step, and stand back together as it moves on, so a step still to come (or already read) never shows
    full ink under a ghost numeral, and two steps never compete in one window. The words stand back to the faint tone, which
