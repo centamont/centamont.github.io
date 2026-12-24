@@ -72,7 +72,7 @@ el(svg, 'text', { class: 'rp-t up', x: Wd - R, y: Ht - 2, 'text-anchor': 'end' }
 el(svg, 'path', { class: 'rp-plan', d: 'M' + P.map((v, i) => f(x(i)) + ' ' + f(y(v))).join('L') });
 g = { x, y, f, base: y(0), now: el(svg, 'line', { class: 'rp-now', y1: Tp, y2: f(y(0)) }), fill: el(svg, 'path', { class: 'rp-fill' }), act: el(svg, 'path', { class: 'rp-act' }),
 proj: el(svg, 'path', { class: 'rp-proj', d: `M${f(x(END))} ${f(y(C[END]))}L${f(x(MEET))} ${f(y(T))}` }), ring: el(svg, 'circle', { class: 'rp-ring', cx: f(x(MEET)), cy: f(y(T)), r: 3.5 }),
-meet: el(svg, 'text', { class: 'rp-m', x: f(x(MEET) + (Wd < 360 ? -6 : 7)), y: f(y(T) - 9), 'text-anchor': Wd < 360 ? 'end' : 'start' }, W.week + ' ' + MEET), dot: el(svg, 'circle', { class: 'rp-dot', r: 4 }) };
+meet: el(svg, 'text', { class: 'rp-m', x: Wd - R, y: f(y(T) + 22), 'text-anchor': 'end' }, W.week + ' ' + MEET), dot: el(svg, 'circle', { class: 'rp-dot', r: 4 }) };
 const at = w; w = -1; show(Math.max(0, at));
 };
 const show = (v) => {

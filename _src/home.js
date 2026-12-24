@@ -87,6 +87,7 @@ document.addEventListener('DOMContentLoaded',function(){
     || { weeks: 'Weeks since launch', week: 'Week', lim: 'Lender’s threshold · 50%' };
 
   // the threshold is named as the tower's gauge above names it, so the two read as one figure
+  // (the week the threshold is met is named under the line at the chart's right edge, clear of the threshold's own name above the line)
   // the curve, drawn to the size it is given, so its figures keep the page's sizes on a phone as on a desktop: the
   // threshold, the plan and the axis once a size; the contracts, the shade under them, the reading line and this week's
   // point as the week moves; and at week 48 the pace carried on to the week the threshold falls
@@ -111,7 +112,7 @@ document.addEventListener('DOMContentLoaded',function(){
     el(svg, 'path', { class: 'rp-plan', d: 'M' + P.map((v, i) => f(x(i)) + ' ' + f(y(v))).join('L') });
     g = { x, y, f, base: y(0), now: el(svg, 'line', { class: 'rp-now', y1: Tp, y2: f(y(0)) }), fill: el(svg, 'path', { class: 'rp-fill' }), act: el(svg, 'path', { class: 'rp-act' }),
       proj: el(svg, 'path', { class: 'rp-proj', d: `M${f(x(END))} ${f(y(C[END]))}L${f(x(MEET))} ${f(y(T))}` }), ring: el(svg, 'circle', { class: 'rp-ring', cx: f(x(MEET)), cy: f(y(T)), r: 3.5 }),
-      meet: el(svg, 'text', { class: 'rp-m', x: f(x(MEET) + (Wd < 360 ? -6 : 7)), y: f(y(T) - 9), 'text-anchor': Wd < 360 ? 'end' : 'start' }, W.week + ' ' + MEET), dot: el(svg, 'circle', { class: 'rp-dot', r: 4 }) };
+      meet: el(svg, 'text', { class: 'rp-m', x: Wd - R, y: f(y(T) + 22), 'text-anchor': 'end' }, W.week + ' ' + MEET), dot: el(svg, 'circle', { class: 'rp-dot', r: 4 }) };
     const at = w; w = -1; show(Math.max(0, at));
   };
 
