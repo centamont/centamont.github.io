@@ -102,14 +102,14 @@
     },
     {
       "id": "fl-non-homestead-cap",
-      "rule": "On a home that is not a homestead, the yearly rise for all but school taxes is capped at 10 percent, and at 5 percent from 2027",
+      "rule": "On a home that is not a homestead, the yearly rise for all but school taxes is capped at 5 percent from January 1, 2027, down from 10 percent",
       "law": "Amendment 3 of November 2026",
       "source": "https://floridarevenue.com/property/Documents/PTO_BUL_26-21.pdf",
-      "checked": "2026-12-21",
-      "review": "2027-01-15",
-      "why": "The 5 percent cap starts in 2027, so the sentence reads as a future change only until then",
+      "checked": "2026-12-25",
+      "review": "2027-07-01",
+      "why": "The 2027 session is expected to pass the laws that carry out Amendment 3, effective July 1",
       "pages": ["journal/buying-new-construction-florida.html"],
-      "find": {"en": ["5 percent from 2027"], "es": ["5 por ciento desde 2027"], "pt": ["5 por cento a partir de 2027"]}
+      "find": {"en": ["5 percent from January 1, 2027"], "es": ["5 por ciento desde el 1 de enero de 2027"], "pt": ["5 por cento a partir de 1º de janeiro de 2027"]}
     },
     {
       "id": "fl-flood-disclosure",

@@ -741,6 +741,29 @@ test('the letter sends through its form service, and falls back to email', async
   }
 });
 
+// The letter carries one field no reader sees or reaches. A letter that comes with it filled, as only a program filling
+// every box would send, is answered as sent and goes nowhere; an ordinary letter sends it empty.
+test('the letter keeps a hidden field that only a program fills', async ({ page }) => {
+  await page.goto('/');
+  const to = await page.locator('#letter').getAttribute('data-send');
+  let sent = 0;
+  await page.route(to, async (r) => { sent++; await r.fulfill({ status: 200, contentType: 'application/json', body: '{}' }); });
+  const trap = page.locator('#letter input[name="_gotcha"]');
+  await expect(trap).toHaveCount(1);
+  await expect(trap).toHaveAttribute('tabindex', '-1');
+  expect(await trap.evaluate((i) => i.closest('[aria-hidden="true"]') !== null)).toBe(true);
+  await page.locator('#letter').scrollIntoViewIfNeeded();
+  await page.locator('#letter input[name="where"]').fill('Edgewater');
+  await page.locator('#letter input[name="units"]').fill('60');
+  await page.locator('#letter input[name="name"]').fill('Ana Ruiz');
+  await page.locator('#letter input[name="company"]').fill('Ruiz Development');
+  await page.locator('#letter input[name="email"]').fill('ana@ruiz.example');
+  await trap.evaluate((i) => { i.value = 'https://spam.example'; });
+  await page.locator('#letter button[data-to="send"]').click();
+  await expect(page.locator('#letterNote')).toContainText('Your letter is with the partners');
+  expect(sent, 'a filled trap sends nothing').toBe(0);
+});
+
 // The Spanish and Portuguese developer pages write the developer's letter in their own language, reminder included.
 test('the developer letter composes in Spanish and Portuguese', async ({ page, context, browserName }) => {
   for (const [path, ask, copied, letter, subject] of [
