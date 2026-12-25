@@ -1,7 +1,6 @@
 // © Centamont. Not open source: centamont.com/terms.html. Built from _src/home.js by tools/version.py: edit the source, not this file.
 document.addEventListener('DOMContentLoaded',function(){
 const root=document.documentElement,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches||root.dataset.motion==='off';
-setTimeout(()=>{root.classList.remove('intro-on');const h=document.getElementById('top');if(h)h.classList.add('lit')},4000);
 const header=document.querySelector('header.site'),nav=document.getElementById('mainNav');
 const links=[...nav.querySelectorAll('a')];
 const navIO=new IntersectionObserver(es=>es.forEach(e=>{
@@ -45,66 +44,82 @@ inIO.observe(chart);
 const sec = document.getElementById('weekly'), box = document.getElementById('insCurve');
 if (!sec || !box) return;
 const C = box.dataset.c.split(',').map(Number), P = box.dataset.p.split(',').map(Number);
-const N = +box.dataset.n, T = +box.dataset.t, MEET = +box.dataset.meet, RES = +box.dataset.res, OPEN = +box.dataset.open, END = C.length - 1;
-const wkEl = document.getElementById('insWk'), nEl = document.getElementById('insN'), phs = [...document.querySelectorAll('#insPh li')];
-const cells = [...sec.querySelectorAll('.ins-stack .rp-c')].map((c) => ({ el: c, r: +c.dataset.r, l: +c.dataset.l, st: '' }));
+const T = +box.dataset.t, MEET = +box.dataset.meet, PAR = +box.dataset.par, RES = +box.dataset.res, OPEN = +box.dataset.open, END = C.length - 1, WK = P.length - 1;
+const wkEl = document.getElementById('insWk'), nEl = document.getElementById('insN'), dpEl = document.getElementById('insDp'), esEl = document.getElementById('insEs');
+const facts = document.getElementById('insFacts'), E = facts ? facts.dataset.e.split(',').map(Number) : [];
+const cells = [...sec.querySelectorAll('.ins-lie .rp-c')].map((c) => ({ el: c, r: +c.dataset.r, l: +c.dataset.l, st: '' }));
 const lang = document.documentElement.lang;
-const W = ({ es: { weeks: 'Semanas desde el lanzamiento', week: 'Semana', lim: 'Umbral del prestamista · 50%' }, 'pt-BR': { weeks: 'Semanas desde o lançamento', week: 'Semana', lim: 'Patamar do financiador · 50%' } })[lang]
-|| { weeks: 'Weeks since launch', week: 'Week', lim: 'Lender’s threshold · 50%' };
+const W = ({ es: { thr: 'umbral', plan: 'Plan', wk: 'sem.', esc: (m) => '$' + m.toFixed(1) + 'M' }, 'pt-BR': { thr: 'patamar', plan: 'Plano', wk: 'sem.', esc: (m) => 'US$\u00a0' + m.toFixed(1).replace('.', ',') + '\u00a0mi' } })[lang]
+|| { thr: 'threshold', plan: 'Plan', wk: 'wk', esc: (m) => '$' + m.toFixed(1) + 'M' };
 const NS = 'http://www.w3.org/2000/svg';
 const el = (p, tag, a, txt) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; p.appendChild(e); return e; };
 const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('focusable', 'false'); box.appendChild(svg);
-let g = null, w = -1, size = '';
+const TOP = 40;
+let g = null, w = -1, size = '', M = { l: 30, r: 100 };
 const draw = () => {
 const Wd = box.clientWidth, Ht = box.clientHeight; if (!Wd || !Ht) return;
 const k = Wd + 'x' + Ht; if (k === size) return; size = k;
 svg.setAttribute('viewBox', `0 0 ${Wd} ${Ht}`); svg.replaceChildren();
-const L = 30, R = Wd < 360 ? 6 : 14, Tp = 22, B = 40, WK = 60, x = (v) => L + (Wd - L - R) * v / WK, y = (n) => Tp + (Ht - Tp - B) * (1 - n / N), f = (v) => v.toFixed(1);
-el(svg, 'line', { class: 'rp-grid', x1: L, x2: Wd - R, y1: f(y(N)), y2: f(y(N)) });
-el(svg, 'text', { class: 'rp-t', x: L - 8, y: f(y(N) + 4), 'text-anchor': 'end' }, N);
-el(svg, 'line', { class: 'rp-lim', x1: L, x2: Wd - R, y1: f(y(T)), y2: f(y(T)) });
-el(svg, 'text', { class: 'rp-t', x: L - 8, y: f(y(T) + 4), 'text-anchor': 'end' }, T);
-if (Wd >= 340) el(svg, 'text', { class: 'rp-t up', x: L + 2, y: f(y(T) - 9) }, W.lim);
-el(svg, 'line', { class: 'rp-axis', x1: L, x2: Wd - R, y1: f(y(0)), y2: f(y(0)) });
-const step = Wd < 340 ? 24 : 12;
-for (let v = 0; v <= WK; v += step) el(svg, 'text', { class: 'rp-t', x: f(x(v)), y: f(y(0) + 18), 'text-anchor': 'middle' }, v);
-el(svg, 'text', { class: 'rp-t up', x: Wd - R, y: Ht - 2, 'text-anchor': 'end' }, W.weeks);
-el(svg, 'path', { class: 'rp-plan', d: 'M' + P.map((v, i) => f(x(i)) + ' ' + f(y(v))).join('L') });
-g = { x, y, f, base: y(0), now: el(svg, 'line', { class: 'rp-now', y1: Tp, y2: f(y(0)) }), fill: el(svg, 'path', { class: 'rp-fill' }), act: el(svg, 'path', { class: 'rp-act' }),
-proj: el(svg, 'path', { class: 'rp-proj', d: `M${f(x(END))} ${f(y(C[END]))}L${f(x(MEET))} ${f(y(T))}` }), ring: el(svg, 'circle', { class: 'rp-ring', cx: f(x(MEET)), cy: f(y(T)), r: 3.5 }),
-meet: el(svg, 'text', { class: 'rp-m', x: Wd - R, y: f(y(T) + 22), 'text-anchor': 'end' }, W.week + ' ' + MEET), dot: el(svg, 'circle', { class: 'rp-dot', r: 4 }) };
+const narrow = Wd < 560, Tp = 14, B = 28;
+M = { l: 30, r: narrow ? 46 : 104 };
+const x = (v) => M.l + (Wd - M.l - M.r) * v / WK, y = (n) => Tp + (Ht - Tp - B) * (1 - n / TOP), f = (v) => v.toFixed(1);
+for (let v = 0; v <= TOP; v += 10) {
+if (v) el(svg, 'line', { class: 'ic-grid', x1: M.l, x2: f(x(WK)), y1: f(y(v)), y2: f(y(v)) });
+el(svg, 'text', { class: 'ic-t', x: M.l - 8, y: f(y(v) + 4), 'text-anchor': 'end' }, v);
+}
+el(svg, 'line', { class: 'ic-axis', x1: M.l, x2: f(x(WK)), y1: f(y(0)), y2: f(y(0)) });
+for (let v = 0; v <= WK; v += narrow ? 24 : 12) el(svg, 'text', { class: 'ic-t', x: f(x(v)), y: f(y(0) + 19), 'text-anchor': 'middle' }, v);
+el(svg, 'line', { class: 'ic-lim', x1: M.l, x2: f(x(WK)), y1: f(y(T)), y2: f(y(T)) });
+el(svg, 'text', { class: 'ic-t ic-pt', x: f(x(WK) + 8), y: f(y(T) + 4) }, narrow ? T : T + ' ' + W.thr);
+el(svg, 'path', { class: 'ic-plan', d: 'M' + P.map((v, i) => f(x(i)) + ' ' + f(y(v))).join('L') });
+el(svg, 'text', { class: 'ic-t', x: f(x(WK) + 8), y: f(y(T) - 17) }, (narrow ? '' : W.plan + ', ') + W.wk + ' ' + PAR);
+g = { x, y, f, ahead: el(svg, 'path', { class: 'ic-ahead' }), now: el(svg, 'line', { class: 'ic-now', y1: Tp, y2: f(y(0)) }), act: el(svg, 'path', { class: 'ic-act' }),
+proj: el(svg, 'path', { class: 'ic-proj', d: `M${f(x(END))} ${f(y(C[END]))}L${f(x(MEET))} ${f(y(T))}` }),
+meet: el(svg, 'text', { class: 'ic-t ic-m', x: f(x(MEET)), y: f(y(T) - 12), 'text-anchor': 'middle' }, W.wk + ' ' + MEET), dot: el(svg, 'circle', { class: 'ic-dot', r: 5 }) };
 const at = w; w = -1; show(Math.max(0, at));
 };
 const show = (v) => {
+v = Math.max(0, Math.min(END, Math.round(v)));
 if (v === w) return; w = v;
 const n = C[v];
 wkEl.textContent = v; nEl.textContent = n;
-let on = 0; phs.forEach((li, i) => { if (+li.dataset.w <= v) on = i; }); phs.forEach((li, i) => li.classList.toggle('on', i === on));
+if (dpEl) { const d = Math.round(n - P[v]); dpEl.textContent = (d > 0 ? '+' : d < 0 ? '\u2212' : '') + Math.abs(d); }
+if (esEl && E.length) esEl.textContent = W.esc(E[v]);
+if (facts) facts.classList.toggle('past', v < END);
 for (const c of cells) {
 const st = c.r < n ? 'sold' : v > 0 && c.r < n + RES ? 'res' : c.l === 0 || (c.l === 1 && v >= OPEN) ? 'open' : 'later';
-if (st !== c.st) { c.st = st; c.el.setAttribute('class', 'rp-c ' + st); if (st === 'res') c.el.setAttribute('fill', 'url(#hatch)'); else c.el.removeAttribute('fill'); }
+if (st !== c.st) { c.st = st; c.el.className = 'rp-c ' + st; }
 }
+if (range && +range.value !== v) range.value = v;
 if (!g) return;
-const { x, y, f } = g, pts = C.slice(0, v + 1).map((m, i) => f(x(i)) + ' ' + f(y(m))).join('L');
-g.act.setAttribute('d', 'M' + pts);
-g.fill.setAttribute('d', `M${pts}L${f(x(v))} ${f(g.base)}L${f(x(0))} ${f(g.base)}Z`);
+const { x, y, f } = g;
+g.act.setAttribute('d', 'M' + C.slice(0, v + 1).map((m, i) => f(x(i)) + ' ' + f(y(m))).join('L'));
+let d = '';
+for (let i = 0; i < v; i++) {
+const a0 = C[i], a1 = C[i + 1], p0 = P[i], p1 = P[i + 1];
+if (a0 >= p0 && a1 >= p1 && (a0 > p0 || a1 > p1)) d += `M${f(x(i))} ${f(y(a0))}L${f(x(i + 1))} ${f(y(a1))}L${f(x(i + 1))} ${f(y(p1))}L${f(x(i))} ${f(y(p0))}Z`;
+}
+g.ahead.setAttribute('d', d || 'M0 0');
 g.dot.setAttribute('cx', f(x(v))); g.dot.setAttribute('cy', f(y(n)));
 g.now.setAttribute('x1', f(x(v))); g.now.setAttribute('x2', f(x(v)));
-const end = v >= END; [g.proj, g.ring, g.meet].forEach((e) => e.style.setProperty('visibility', end ? 'visible' : 'hidden'));
+const end = v >= END; [g.proj, g.meet].forEach((e) => e.style.setProperty('visibility', end ? 'visible' : 'hidden'));
 };
 const range = document.getElementById('insRange');
 let run = 0;
+const stop = () => { if (run) { cancelAnimationFrame(run); run = 0; } };
 const play = () => {
 if (reduce) { show(END); return; }
-const t0 = performance.now(), D = 3200;
-const step = (now) => { const p = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - p, 3), v = Math.round(e * END); show(v); if (range) range.value = v; run = p < 1 ? requestAnimationFrame(step) : 0; };
+const t0 = performance.now(), D = 4200;
+const step = (now) => { const p = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - p, 3); show(e * END); run = p < 1 ? requestAnimationFrame(step) : 0; };
 show(0); run = requestAnimationFrame(step);
 };
-if (range) range.addEventListener('input', () => { if (run) { cancelAnimationFrame(run); run = 0; } show(+range.value); });
+const chart = box.parentElement, at = (ev) => (ev.clientX - box.getBoundingClientRect().left - M.l) / ((box.clientWidth - M.l - M.r) / WK);
+chart.addEventListener('pointermove', (ev) => { if (ev.pointerType === 'mouse' || ev.buttons || ev.pointerType === 'touch') { stop(); show(at(ev)); } });
+chart.addEventListener('pointerdown', (ev) => { stop(); show(at(ev)); });
+chart.addEventListener('pointerleave', (ev) => { if (ev.pointerType === 'mouse' && !run) show(END); });
+if (range) range.addEventListener('input', () => { stop(); show(+range.value); });
 if (window.ResizeObserver) new ResizeObserver(() => draw()).observe(box); else addEventListener('resize', draw);
 draw(); show(END);
-const I = window.CentamontIntro;
-const go = () => setTimeout(play, 250);
-if (I && root.classList.contains('intro-on') && !I.open) I.go = go; else if (!reduce) { show(0); requestAnimationFrame(go); }
+if (!reduce) { show(0); setTimeout(play, 450); }
 })();
 });
