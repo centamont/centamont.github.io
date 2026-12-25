@@ -443,3 +443,35 @@ main.page > .wrap > .cover + .standfirst{margin-top:clamp(36px,4.4vw,56px)}
 }
 @media (max-width:1139px){.prose .side{display:none}}
 .prose .side.long b{font-size:50px;line-height:.95}
+body.limestone .cover-t{color:var(--limestone)}
+body.limestone .cover-t .crumbs{color:rgb(234 238 236 / .78)}
+body.limestone .cover-t .crumbs a,body.limestone .cover-k,body.limestone .page .cover-t h1{color:var(--limestone)}
+body.limestone .cover-k{font-size:15px;font-weight:500}
+body.limestone .cover-k::before{width:8px;height:8px;background:var(--patina-true)}
+body.limestone .cover.later .cover-k::before{background:none;box-shadow:inset 0 0 0 1.5px var(--limestone)}
+body.limestone .page .cover-t h1{font-weight:720;font-stretch:70%;line-height:.9;--ls:-.025em;font-size:clamp(64px,10.4vw,168px);text-shadow:none}
+@media (max-width:820px){body.limestone .page .cover-t h1{font-size:clamp(52px,15vw,76px)}}
+body.limestone .meta .open{color:var(--fg);padding-left:13px;background:radial-gradient(circle,var(--patina-true) 3px,transparent 3.5px) left 0 top 50%/7px 7px no-repeat}
+body.limestone .ms-n{font-weight:700;font-stretch:70%;font-size:clamp(48px,4.8vw,64px);line-height:.9;--ls:-.02em}
+body.limestone .ms-h{font-size:14px}
+@media (max-width:640px){body.limestone .ms-n{font-size:44px}}
+body.limestone .lsq .n{font-weight:700;font-stretch:70%;font-size:34px;line-height:.9}
+body.limestone .lsq .thr{font-weight:500}
+body.limestone .mk-lfig .key{font-size:14px}
+body.limestone .mk-tax .tv{font-weight:700;font-stretch:75%;font-size:17px}
+body.limestone :is(.mk-el,.lotp,.mk-launch,.lsq){--sheet:var(--bg)}
+body.limestone .loupe{background:var(--bg)}
+body.limestone .mk-el .br{stroke:var(--fg);opacity:1;stroke-width:calc(var(--lw-profile) * var(--fu))}
+body.limestone .mk-el .br.dtl{stroke-width:calc(var(--lw-detail) * var(--fu));opacity:.7}
+body.limestone .mk-el .brw{fill:var(--patina-true);fill-opacity:.55;stroke:none}
+body.limestone .mk-el:is(.mi,.ny) .wl{font-family:var(--body);font-weight:500;font-size:20.8px}
+body.limestone .lotp .br{stroke:var(--fg);stroke-width:var(--lw-profile)}
+body.limestone .lotp .br.hz{fill:var(--patina-true);fill-opacity:.55}
+body.limestone .lotp .br.dtl{stroke-width:var(--lw-detail)}
+body.limestone .prose .mk-at{font-size:15px;color:var(--muted)}
+body.limestone :is(.loupe-hint,.pan-hint){font-size:14px}
+body.limestone :is(.prose,.cap) .mk-fold summary{font-size:15px}
+body.limestone .mk-launch .sold{fill:var(--patina-true);fill-opacity:.55}
+@media (max-width:600px){body.limestone .mk-fig .dmap text{font-stretch:62%}}
+body.limestone .prose,body.limestone main.page:not(.wide):not(.lot) > .wrap > .prose{font-size:19px;max-width:638px}
+@media (max-width:640px){body.limestone .prose{font-size:18px}}
