@@ -233,3 +233,24 @@
   .prose .rail-v:last-child{margin-bottom:0}
 }
 @media print{.rail{display:none!important}}
+body.limestone :is(.ji-n,.jg-n){font-weight:700;font-stretch:70%;color:var(--fg);--ls:-.01em}
+body.limestone .ji-n{font-size:34px;line-height:1}
+body.limestone :is(.ji-d,.jg-d){font-size:14px}
+body.limestone .ji-guides thead th{font-weight:600;font-stretch:88%}
+body.limestone .cmp thead th{font-weight:600;font-stretch:88%;--ls:-.01em}
+body.limestone .cmp tbody th{font-size:14px;font-weight:500}
+body.limestone .cmp tr.m th{color:var(--fg);font-weight:600}
+body.limestone .cmp tr.m th::before{content:"";display:inline-block;width:13px;height:4px;margin:0 9px 0 0;vertical-align:.2em;background:var(--fg)}
+body.limestone :is(#journal,.prose) .dscale{font-weight:600;font-stretch:80%;color:var(--fg)}
+body.limestone .hx path{fill:none;stroke:var(--fg);stroke-width:1}
+body.limestone .cal2 .bsold,body.limestone .taxf .new{fill-opacity:1;stroke:var(--fg)}
+body.limestone .cal2.w .bsold{fill:url(#hx-w)}
+body.limestone .cal2.t .bsold{fill:url(#hx-t)}
+body.limestone .taxf .new{fill:url(#hx-tax)}
+body.limestone .cal2 .ln{font-weight:600;font-stretch:88%;font-size:21px}
+body.limestone .cal2.t text{font-stretch:80%}
+body.limestone .cal2.t .bl{font-size:16px}
+@media (max-width:560px){body.limestone .cmp td::before{font-weight:600;font-stretch:88%}}
+body.limestone .taxf .it{font-weight:500}
+@media (forced-colors:active){body.limestone .hx path{stroke:CanvasText}}
+body.limestone .ways a{font-weight:500;font-size:21px}
