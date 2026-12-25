@@ -46,10 +46,9 @@ const clippedText = (page) => page.evaluate(() => {
   return cut;
 });
 
-// Skip the one-time intro so every test starts on the page itself. And no test ever sends a real letter: the letter's
+// No test ever sends a real letter: the letter's
 // form service (tools/firm.json) is refused here unless a test answers for it itself.
 test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => sessionStorage.setItem('cm-intro', '1'));
   await page.route('https://formspree.io/**', (r) => r.abort('blockedbyclient'));
 });
 
@@ -68,7 +67,7 @@ test('home renders cleanly', async ({ page }, info) => {
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
 
   await page.goto('/');
-  await expect(page.locator('h1')).toContainText('The finest new buildings');
+  await expect(page.locator('h1')).toContainText('New buildings, sold against the plan');
   await expect(page.locator('h1')).toHaveCount(1);
   for (const [id, heading] of sections) {
     await expect(page.locator(`#${id} h2`).first()).toContainText(heading);
@@ -160,36 +159,45 @@ test('only two section headlines rise on the home page', async ({ page }) => {
   await expect(page.locator('#contact h2.display')).toHaveClass(/tx-rise/);
 });
 
-// The instrument is the home's first screen: it runs from launch to week 48 once as the page opens, and its slider
-// takes it to any week; the plan, the count and the curve move with it, all from tools/building.py's one building (30
-// of 62 under contract and 2 reserved at week 48).
-for (const [path, unit] of [['/', 'of 62 residences under contract'], ['/es/', 'de 62 residencias bajo contrato'], ['/pt/', 'de 62 residências sob contrato']]) {
+// The instrument is the home's first screen: it runs from launch to week 48 once as the page opens, and the pointer
+// across its curve or the slider under it takes it to any week; the count, the readings, the building lying down and the
+// curve move with it, all from tools/building.py's one building (30 of 62 under contract and 2 reserved at week 48, one
+// ahead of plan, $21.3M held in escrow).
+for (const [path, unit, esc] of [['/', 'residences under contract', '$21.3M'], ['/es/', 'residencias bajo contrato', '$21.3M'], ['/pt/', 'residências sob contrato', 'US$\u00a021,3\u00a0mi']]) {
   test(`the instrument runs to week 48 and follows its slider (${path})`, async ({ page }, info) => {
     await page.goto(path);
-    await expect(page.locator('.sh-n span')).toHaveText(unit);
-    const cells = (c) => page.locator(`.ins-stack .rp-c.${c}`).count();
+    await expect(page.locator('.ih-what')).toHaveText(unit);
+    const cells = (c) => page.locator(`.ins-lie .rp-c.${c}`).count();
     await expect(page.locator('#insWk')).toHaveText('48', { timeout: 8000 });
     await expect(page.locator('#insN')).toHaveText('30');
+    await expect(page.locator('#insDp')).toHaveText('+1');
+    await expect(page.locator('#insEs')).toHaveText(esc);
+    await expect(page.locator('#insFacts')).not.toHaveClass(/\bpast\b/);
     expect(await cells('sold')).toBe(30);
     expect(await cells('res')).toBe(2);
     expect(await cells('later')).toBe(16);
-    await expect(page.locator('#insPh li.on')).toHaveCount(1);
-    await expect(page.locator('#insPh li').last()).toHaveClass(/\bon\b/);
-    // the curve is drawn to its box, with the threshold, the plan and the contracts signed, and the forecast to week 51
-    await expect(page.locator('#insCurve svg .rp-act')).toHaveCount(1);
-    await expect(page.locator('#insCurve svg .rp-plan')).toHaveCount(1);
-    await expect(page.locator('#insCurve svg .rp-lim')).toHaveCount(1);
-    await expect(page.locator('#insCurve svg .rp-proj')).toHaveCount(1);
+    // the curve is drawn to its box, with the threshold, the plan, the contracts signed and the patina where they lead
+    // the plan, and the forecast to week 51
+    for (const c of ['ic-act', 'ic-plan', 'ic-lim', 'ic-proj', 'ic-ahead']) await expect(page.locator(`#insCurve svg .${c}`)).toHaveCount(1);
+    await expect(page.locator('#insCurve svg .ic-proj')).toBeVisible();
     await expect(page.locator('#insCurve')).toHaveAttribute('aria-label', /.+/);
     if (path === '/') await page.screenshot({ path: info.outputPath('instrument.png') });
-    // the slider takes it back to launch: release one (the middle floors, 18 residences) open, nothing sold
+    // the slider takes it back to launch: release one (the middle floors, 18 residences) open, nothing sold, the
+    // forecasts standing back
     await page.locator('#insRange').fill('0');
     await expect(page.locator('#insWk')).toHaveText('0');
     await expect(page.locator('#insN')).toHaveText('0');
+    await expect(page.locator('#insFacts')).toHaveClass(/\bpast\b/);
     expect(await cells('sold')).toBe(0);
     expect(await cells('open')).toBe(18);
     await page.locator('#insRange').fill('24');
     await expect(page.locator('#insWk')).toHaveText('24');
+    // and the pointer across the curve reads the week under it
+    if (!info.project.name.includes('phone')) {
+      const box = await page.locator('#insCurve').boundingBox();
+      await page.mouse.move(box.x + 32, box.y + box.height / 2);
+      await expect(page.locator('#insWk')).toHaveText('0');
+    }
   });
 }
 
@@ -297,12 +305,11 @@ test('the list of sections follows the crumbs and the title in the tab order', a
   }
 });
 
-test('first visit plays the intro, then reveals the page', async ({ page }, info) => {
-  test.skip(info.project.name !== 'desktop', 'the intro plays only on wide screens');
-  await page.addInitScript(() => sessionStorage.removeItem('cm-intro'));
+// There is no curtain: the first screen is the sheet itself, which plays from launch to this week on arrival.
+test('the sheet opens the page and plays to this week', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('html')).toHaveClass(/intro-on/);
-  await expect(page.locator('html')).not.toHaveClass(/intro-on/, { timeout: 5000 });
+  await expect(page.locator('.curtain')).toHaveCount(0);
+  await expect(page.locator('#top h1')).toBeVisible();
   await expect(page.locator('#insWk')).toHaveText('48', { timeout: 8000 });
 });
 
@@ -349,25 +356,8 @@ test('fonts are served from the site', async ({ page }) => {
   page.on('request', (r) => { if (!r.url().startsWith('http://127.0.0.1')) outside.push(r.url()); });
   await page.goto('/');
   await page.evaluate(() => document.fonts.ready);
-  expect(await page.evaluate(() => document.fonts.check('300 40px "Cormorant Garamond"'))).toBe(true);
+  expect(await page.evaluate(() => document.fonts.check('700 40px "Archivo"'))).toBe(true);
   expect(outside).toEqual([]);
-});
-
-test('a click skips the intro', async ({ page }, info) => {
-  test.skip(info.project.name !== 'desktop', 'the intro plays only on wide screens');
-  await page.addInitScript(() => sessionStorage.removeItem('cm-intro'));
-  await page.goto('/');
-  await expect(page.locator('html')).toHaveClass(/intro-on/);
-  await page.mouse.click(10, 10);
-  await expect(page.locator('html')).not.toHaveClass(/intro-on/, { timeout: 1500 });
-});
-
-// A phone, or a link that lands mid-page, opens straight onto the page.
-test('the intro waits for no one on a phone or a deep link', async ({ page }, info) => {
-  await page.addInitScript(() => sessionStorage.removeItem('cm-intro'));
-  await page.goto(info.project.name === 'desktop' ? '/#markets' : '/');
-  await expect(page.locator('html')).not.toHaveClass(/intro-on/);
-  await expect(page.locator('#top h1')).toBeVisible();
 });
 
 // The first screen's action stands above the fold of the first screen, in every language (the Spanish and Portuguese lines run longer),
@@ -378,7 +368,6 @@ test('the first screen\'s action stands above the fold', async ({ browser }, inf
   for (const [width, height] of [[390, 844], [412, 915], [1024, 768], [1180, 820], [1280, 720], [1440, 900]]) {
     const phone = width <= 820;
     const ctx = await browser.newContext({ viewport: { width, height }, isMobile: phone, hasTouch: phone, baseURL: info.project.use.baseURL });
-    await ctx.addInitScript(() => sessionStorage.setItem('cm-intro', '1'));
     const page = await ctx.newPage();
     for (const path of ['/', '/es/', '/pt/']) {
       await page.goto(path);
@@ -940,7 +929,7 @@ test('inline scripts are published without their notes', async ({}, info) => {
     }
   }
   expect(noted, 'move the commented script into _src/inline/ and mark it data-source').toEqual([]);
-  expect(sourced).toBeGreaterThanOrEqual(7);
+  expect(sourced).toBeGreaterThanOrEqual(4);
 });
 
 // The markets maps on the home pages and the markets hub place their plain layers (state lines, borders, the world

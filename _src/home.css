@@ -197,23 +197,6 @@
 .handle svg{width:.5em;height:auto;color:var(--accent);translate:0 .12em;transition:transform .6s var(--ease)}
 .handle:focus-visible svg{transform:translateX(.12em)}
 @media (hover:hover) and (pointer:fine){.handle:hover svg{transform:translateX(.12em)}}
-html.intro-on .curtain:not(.split-on) ~ main .hero:not(.lit) h1 .ln > span{transform:translateY(112%)}
-/* The rest of the hero is already painted under the curtain (it counts for first paint); it only settles. */
-html.intro-on .curtain:not(.split-on) ~ main .hero:not(.lit) :is(.lede,.row,.proof,.coords){transform:translateY(14px)}
-/* The whole parting runs on the stylesheet's clock from the moment the stone splits: the halves part 0.08 s later, the
-   two halves of the count fade by 0.32 s, and only then, while the halves are still parting, does the headline rise line
-   by line from 0.32 s, so it rises in the open and never beside a half of the count; the lede, buttons and survey note
-   settle with it (when the intro is skipped, the headline rises at once and 0.1 s after), so a page still busy starting
-   up never holds any of it back */
-html.intro-on .curtain.split-on:not(.fast) ~ main .hero:not(.lit) h1 .ln > span{transition:transform .72s var(--ease-display) .32s}
-html.intro-on .curtain.split-on:not(.fast) ~ main .hero:not(.lit) h1 .ln:nth-child(2) > span{transition-delay:.365s}
-html.intro-on .curtain.split-on:not(.fast) ~ main .hero:not(.lit) h1 .ln:nth-child(3) > span{transition-delay:.41s}
-html.intro-on .curtain.split-on:not(.fast) ~ main .hero:not(.lit) :is(.lede,.row,.proof,.coords){transition:transform .9s var(--ease-display) .44s}
-html.intro-on .curtain.fast ~ main .hero:not(.lit) h1 .ln > span{transition-delay:.1s}
-html.intro-on .curtain.fast ~ main .hero:not(.lit) h1 .ln:nth-child(2) > span{transition-delay:.19s}
-html.intro-on .curtain.fast ~ main .hero:not(.lit) h1 .ln:nth-child(3) > span{transition-delay:.28s}
-html.intro-on .curtain.fast ~ main .hero:not(.lit) :is(.lede,.row,.proof,.coords){transition-delay:.4s}
-
 .hero .coords b{font-weight:500;color:var(--bronze-300)}
 .hero .coords span:empty{display:none}
 
@@ -225,37 +208,15 @@ html.intro-on .curtain.fast ~ main .hero:not(.lit) :is(.lede,.row,.proof,.coords
 .hero.stack .wrap{padding-top:calc(clamp(46svh,100svh - 416px,56svh) - var(--rise,0px))}
 .hero.stack h1{max-width:none}
 
-html.intro-on .hero:not(.lit) h1 .ln > span{animation:hero-failsafe 0s 4s forwards}
-@keyframes hero-failsafe{to{transform:none}}
 
-.curtain.split-on .half .in{opacity:0;transition:opacity .12s cubic-bezier(.5,0,.75,0) .2s}
 
-.curtain .in{position:relative;display:grid;justify-items:center;gap:22px}
-.curtain .half .in{position:absolute;top:0;bottom:0;left:0;width:calc(100% / .502);align-content:center}
-.curtain .half.r .in{left:auto;right:0}
 /* (the copies wait, hidden, through the hold, so the struck count is never drawn twice) */
-.curtain:not(.split-on) .half .in,.curtain.split-on > .in{visibility:hidden}
-.curtain.fast .half .in{transition-delay:0s}
-.curtain .n{font-family:var(--display);font-weight:300;font-size:clamp(64px,10vw,120px);line-height:.8;letter-spacing:.02em}
-.curtain .bar{width:min(240px,50vw);height:1px;background:rgba(var(--ivory-rgb),.18);position:relative;overflow:hidden}
-.curtain .bar i{position:absolute;inset:0;background:var(--bronze-500);transform-origin:left;transform:scaleX(0)}
 /* The count is the stylesheet's, so nothing the page does while it starts can hold it or make it leap: each digit is a
    strip (0 to 9, the ones ten times over) moved row by row by the compositor, on the same ease-out as the bar under it,
    from 001 at the first paint to 100 at 0.48 s; the bar fills by 0.58 s, and the page script takes it from there (.struck
    sets the hundredth blow at once, for a skip and for the halves' copies). */
-.curtain .n .d{display:inline-block;height:.8em;overflow:hidden;vertical-align:top}
-.curtain .n .d::before{display:block;white-space:pre;animation:.58s steps(1,end) both}
-.curtain .n .h::before{content:"0\A 1";animation-name:cm-h}
-.curtain .n .t::before{content:"0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9\A 0";animation-name:cm-t}
 
-.curtain .bar i{animation:cm-bar .58s cubic-bezier(.33,1,.68,1) both}
-.curtain.struck .n .d::before,.curtain.struck .bar i{animation:none}
-.curtain.struck .n .h::before{transform:translateY(-.8em)}.curtain.struck .n .t::before{transform:translateY(-8em)}.curtain.struck .bar i{transform:none}
-@keyframes cm-h{82.9%,to{transform:translateY(-.8em)}}
-@keyframes cm-t{3.27%{transform:translateY(-.8em)}6.98%{transform:translateY(-1.6em)}11%{transform:translateY(-2.4em)}15.42%{transform:translateY(-3.2em)}20.37%{transform:translateY(-4em)}26.01%{transform:translateY(-4.8em)}32.69%{transform:translateY(-5.6em)}41.04%{transform:translateY(-6.4em)}52.82%{transform:translateY(-7.2em)}82.9%,to{transform:translateY(-8em)}}
-@keyframes cm-bar{from{transform:scaleX(0)}to{transform:none}}
 /* the drawn wordmark, the same outlines as the header's */
-.curtain .w{display:block;height:11px;width:auto;overflow:visible;color:rgba(var(--ivory-rgb),.72)}
 
 @media (min-width:700px){.chart .lv h3{grid-column:3;font-size:var(--t-head,clamp(28px,2.8vw,40px))}.chart .lv p{grid-column:3;font-size:18px;text-wrap:balance}}
 /* (the coverage takes a column of its own once there is room for it beside the name) */
@@ -364,9 +325,6 @@ html.js .cut.in .ln:nth-child(3) > span{transition-delay:.24s}
   .gauge b{margin-left:0}.gauge em{margin-right:6px}
 }
 @media print{
-  /* printed while the first-visit intro plays, the page prints as it stands once the curtain has parted */
-  html.intro-on .hero :is(.lede,.row,.proof){transform:none!important}
-  
   .js .facade :is(.w,.k,.b){animation:none!important}.js .facade .b{opacity:var(--b-rest)!important}.js .facade :is(.w,.k){opacity:1!important}
   .js .spec .sp-plan g,.js .spec :is(.sp-dot,.sp-act-n,.sp-plan-n){opacity:1!important}.js .spec .sp-plan .sold{fill-opacity:1!important}
   
@@ -826,33 +784,6 @@ html[data-motion=off] .hero.lit .cue i::after{animation:none}
 /* On a large, tall screen (a 2560 x 1440 display) the copy rises toward the middle of the hero, level with the tower's
    lower half, instead of sitting at its foot under a field of empty ink */
 @media (min-width:1800px) and (min-height:1100px){.hero .wrap{padding-bottom:clamp(96px,17vh,280px)}}
-
-/* Intro: a hundred blows */
-.curtain{display:none}
-
-/* While it covers the page the curtain takes the click (a click only skips it, it never follows a link beneath);
-   once the halves part, clicks pass through. */
-html.intro-on .curtain{display:grid;position:fixed;inset:0;z-index:100;color:var(--ivory);place-items:center;pointer-events:auto}
-.curtain.part{pointer-events:none}
-
-/* Failsafe: if the page script never runs, the curtain lifts on its own after four seconds and the headline shows. */
-html.intro-on .curtain{animation:curtain-failsafe 0s 4s forwards}
-.curtain .half{position:absolute;top:0;bottom:0;width:50.2%;overflow:hidden;background:rgb(var(--hero-rgb));transition:transform .6s cubic-bezier(.7,0,.2,1) .08s,box-shadow 0s .08s}
-.curtain .half.l{left:0}
-.curtain .half.r{right:0;transition-duration:.66s,0s}
-
-/* the hairline cracks the struck count, and each slab leaves carrying its half of it (the curtain's script puts a copy of
-   the counter in each half, centred on the screen) with its cut face edged in bronze once it moves. The halves of the
-   count are seen apart, then fade out of the headline's way (by 0.32 s, before its first line rises where they stood),
-   so no half of a numeral ever stands beside a line of the headline or rides a slab out to the screen's edge. */
-.curtain .split{position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--bronze-500);transform:scaleY(0);transition:transform .16s cubic-bezier(.7,0,.2,1),opacity .14s .16s}
-.curtain.split-on .split{transform:none;opacity:0}
-.curtain.split-on .half.l{transform:translateX(-101%);box-shadow:inset -1px 0 0 rgba(var(--bronze-rgb),.7)}
-.curtain.split-on .half.r{transform:translateX(101%);box-shadow:inset 1px 0 0 rgba(var(--bronze-rgb),.7)}
-.curtain.fast .half{transition-delay:0s}
-.curtain.fast .split{transition-delay:0s,.1s}
-.curtain .n .o::before{content:"0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9\A 0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9\A 0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9\A 0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9\A 0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9\A 0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9\A 0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9\A 0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9\A 0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9\A 0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9\A 0";transform:translateY(-.8em);animation-name:cm-o}
-.curtain.struck .n .o::before{transform:translateY(-80em)}
 
 /* a row answers in ink: it holds its ink while the other markets stand back on the map and in the list (below) */
 .lv{transition:color .3s}
@@ -1371,74 +1302,6 @@ html:not(.js) .ins-chart{display:none}
 @media (max-width:820px) and (max-height:700px){.ins-ph li{font-size:15px}.ins-head{margin-bottom:6px}.ins-head h2{font-size:26px}.ins-wk b{font-size:40px}.ins-n b{font-size:28px}.ins-stack,.js .ins-stack{height:42svh}.ins-chart{min-height:120px}.ins-key{display:none}}
 @media (max-width:820px){html:not(.js) .ins-board{grid-template-rows:auto;grid-template-areas:"h h" "plan wk" "plan n" "plan ph" "cap cap"}}
 
-/* ---- The sheet home (December 24): five screens, the Monday sheet first ---------------------------------------------
-   The first screen is the instrument itself, laid on the page as one drawing sheet beside the headline: the specimen
-   tower's stacking plan and its contracts against the lender's plan, week by week. It runs from launch to week 48 once
-   as the page opens (home.js), and the slider under the reading takes it to any week. */
-.sh{padding-block:calc(var(--hdr) + clamp(20px,3.6vh,44px)) clamp(36px,5vh,64px);border-top:0}
-.sh-board{display:grid;grid-template-columns:minmax(0,4.4fr) minmax(0,7.6fr);gap:clamp(32px,4.4vw,80px);align-items:center;min-height:calc(100svh - var(--hdr) - clamp(56px,8.6vh,108px))}
-.sh h1{font-size:clamp(42px,min(3.9vw,7.4vh),64px);line-height:1.02;letter-spacing:-.022em;margin:0;max-width:none}
-.sh .lede{font-size:var(--t-intro);line-height:1.55;color:var(--muted);max-width:25em;margin:clamp(20px,3vh,32px) 0 0}
-.sh .row{margin-top:clamp(24px,3.6vh,40px)}
-.sh-more{margin:18px 0 0;font-size:16px;color:var(--muted)}
-/* the sheet: one paper, one hairline, corner ticks as on a drawing, and its reading set as a title block along the top */
-.sh-fig{position:relative;margin:0;background:var(--sheet);border:1px solid var(--rule);padding:clamp(18px,2.2vw,30px) clamp(18px,2.2vw,32px) clamp(14px,1.6vw,20px);
-  display:grid;grid-template-columns:clamp(150px,14vw,210px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"read read" "plan chart" "ph ph" "cap cap";column-gap:clamp(20px,2.6vw,44px);height:calc(100svh - var(--hdr) - clamp(56px,8.6vh,108px));max-height:780px;min-height:560px}
-.sh-fig::before,.sh-fig::after{content:"";position:absolute;width:12px;height:12px;border:solid var(--fg);pointer-events:none}
-.sh-fig::before{top:-1px;left:-1px;border-width:1px 0 0 1px}
-.sh-fig::after{bottom:-1px;right:-1px;border-width:0 1px 1px 0}
-.sh-read{grid-area:read;display:flex;align-items:baseline;flex-wrap:nowrap;gap:6px clamp(20px,2.6vw,40px);padding-bottom:12px;border-bottom:1px solid var(--fg);margin-bottom:clamp(12px,1.8vh,20px)}
-.sh-wk,.sh-n{margin:0;display:flex;align-items:baseline;gap:10px}
-.sh-wk span,.sh-n span{font-size:15px;line-height:1.35;color:var(--muted);white-space:nowrap}
-.sh-wk span{letter-spacing:.16em;text-transform:uppercase;font-size:13px;font-weight:500}
-.sh-wk b,.sh-n b{font-family:var(--display);font-weight:300;line-height:.9;font-variant-numeric:lining-nums tabular-nums}
-.sh-wk b{font-size:clamp(48px,4.4vw,72px);min-width:1.1em}
-.sh-n b{font-size:clamp(36px,3vw,52px);color:var(--accent);min-width:1.1em}
-.sh-scrub{margin-left:auto;align-self:center;display:flex;align-items:center;flex:0 1 200px;min-width:96px}
-.sh-scrub input{width:100%;margin:0;height:28px;background:none;-webkit-appearance:none;appearance:none;cursor:pointer;accent-color:var(--sold-line)}
-.sh-scrub input::-webkit-slider-runnable-track{height:1px;background:var(--fg)}
-.sh-scrub input::-moz-range-track{height:1px;background:var(--fg)}
-.sh-scrub input::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;margin-top:-7px;border-radius:50%;background:var(--sold);border:1px solid var(--sold-line)}
-.sh-scrub input::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:var(--sold);border:1px solid var(--sold-line)}
-.sh-scrub input:focus-visible{outline:2px solid var(--fg);outline-offset:4px}
-html:not(.js) .sh-scrub{display:none}
-.sh-plan{grid-area:plan;min-height:0;display:flex;align-items:center}
-.sh-plan .ins-stack,.js .sh-plan .ins-stack{height:100%;max-height:440px;width:100%;max-width:none}
-.sh-chart{grid-area:chart;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto;align-self:stretch}
-.sh-chart .ins-curve{min-height:200px}
-html:not(.js) .sh-chart{display:none}
-.sh-key{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;line-height:1.4;color:var(--muted)}
-.sh-key li{display:flex;align-items:center;gap:8px}
-.sh-key i{display:inline-block;width:22px;height:0;border-top:2px solid var(--sold-line)}
-.sh-key .k-plan{height:1px;border:0;background:repeating-linear-gradient(90deg,var(--fg) 0 4px,transparent 4px 7px);opacity:.6}
-.sh-key .k-sold{width:14px;height:10px;border:1px solid var(--sold-line);background:var(--sold)}
-.sh-key .k-res{width:14px;height:10px;border:1px solid var(--sold-line);background:repeating-linear-gradient(135deg,var(--sold-line) 0 1px,transparent 1px 4px)}
-.sh-ph{grid-area:ph;list-style:none;margin:clamp(12px,1.8vh,18px) 0 0;padding:0;display:grid}
-.sh-ph li{grid-area:1/1;font-family:var(--display);font-size:clamp(19px,1.5vw,23px);line-height:1.3;opacity:0;transition:opacity .4s var(--ease);max-width:40em}
-.sh-ph li.on{opacity:1}
-html:not(.js) .sh-ph li:last-child{opacity:1}
-.sh-fig figcaption{grid-area:cap;margin-top:10px;padding-top:8px;border-top:1px solid var(--rule);font-size:14px;line-height:1.4;color:var(--faint)}
-@media (min-width:821px) and (max-width:1100px){.sh-board{grid-template-columns:minmax(0,1fr)}.sh-copy{max-width:40em}.sh-fig{height:auto;max-height:none}.sh-chart .ins-curve{min-height:300px}.sh-plan .ins-stack,.js .sh-plan .ins-stack{height:420px}}
-@media (max-width:820px){
-  .sh{padding-block:calc(var(--hdr) + 20px) 40px}
-  .sh-board{grid-template-columns:minmax(0,1fr);gap:28px;min-height:0}
-  .sh h1{font-size:clamp(40px,11vw,52px)}
-  .sh .lede{font-size:17px;line-height:1.5;margin-top:16px}
-  .sh .row{margin-top:22px}
-  .sh-fig{height:auto;max-height:none;padding:16px 14px 12px;grid-template-columns:96px minmax(0,1fr);grid-template-rows:auto;grid-template-areas:"read read" "plan chart" "ph ph" "cap cap";column-gap:12px}
-  .sh-read{gap:4px 16px;flex-wrap:wrap}
-  .sh-n{flex:1 1 0;min-width:0}.sh-n span{white-space:normal;line-height:1.25}
-  .sh-wk b{font-size:44px}.sh-n b{font-size:32px}.sh-n span{font-size:14px}
-  .sh-scrub{flex:1 1 100%;margin-left:0}
-  .sh-plan .ins-stack,.js .sh-plan .ins-stack{height:auto;width:100%;max-height:none}
-  .sh-ph{margin-top:14px}
-  .sh-ph li{font-size:18px}
-  .sh-chart{height:auto;min-height:200px}
-  .sh-chart .ins-curve{min-height:0}
-  .sh-key{font-size:13px;gap:2px 12px}
-  .sh-fig figcaption{font-size:13px}
-}
-
 /* Screen two: the three practices, each one heading, one line and one way on */
 .trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,3vw,48px);margin-top:clamp(36px,5vh,64px);border-top:1px solid var(--rule)}
 .tr-i{position:relative;display:flex;flex-direction:column;align-items:flex-start;padding-top:clamp(22px,2.6vw,32px)}
@@ -1479,10 +1342,198 @@ html:not(.js) .sh-ph li:last-child{opacity:1}
 @media (max-width:700px){.mk-list > div{grid-template-columns:minmax(0,1fr);gap:4px}}
 #markets .links{margin-top:clamp(16px,2.4vh,24px)}
 .mk-list dd .ul{padding:0;margin:0}
-/* the sheet's plan, drawn small beside the curve, names only the floors where a release begins or the building ends (4,
-   12, 21, 34) at a readable size, as on a phone */
-.sh-plan .ins-stack .rp-t{font-size:19px}
-.sh-plan .ins-stack text.rp-t:not(.up){display:none}
-.sh-plan .ins-stack text.rp-t:is(:nth-of-type(1),:nth-of-type(9),:nth-of-type(18),:nth-of-type(31)){display:inline}
-.sh-plan .ins-stack .rp-t.up{font-size:12.5px}
-@media (max-width:820px){.sh-plan .ins-stack .rp-t{font-size:26px}.sh-plan .ins-stack .rp-t.up{font-size:20px}.sh-plan .ins-stack .rp-rl{display:none}}
+
+/* ==== The instrument home (December 25) =============================================================================
+   The home pages wear the firm's new sheet: limestone ground, drafting ink, Century Patina as the one field and fill, Archivo
+   for every word (its condensed bold for the headlines and the count, its normal width for the text, tabular figures for
+   every reading), no grain, no spaced capitals, no bronze. The rest of the site moves over page by page; until then
+   these rules are scoped to body.home, and the page's colour names are redefined here so the shared header, map, letter
+   and footer take the new sheet without a rule of their own each. */
+body.home{
+  /* the palette Dylan chose on 25 December, "Century Patina, true": Drafting Ink, Limestone and Century Patina at its true
+     shade (Pantone 623), with the neutrals beside them. Patina is a field or a fill, never text on limestone (1.9:1);
+     whatever stands on patina is ink (8.2:1). About 70 limestone, 25 ink, 5 patina; one patina field a page */
+  --ink:#14161A; --limestone:#EAEEEC; --paper:#F3F6F5; --patina-true:#8DB7AC; --patina-wash:#CCE0DA;
+  --ink-80:#383E3F; --ink-60:#646A6B; --rule-c:#B4B9B7; --hairline:#D4D8D7;
+  --ivory:var(--limestone); --ivory-rgb:234,238,236;
+  --bg:var(--limestone); --sheet:var(--paper); --fg:var(--ink); --muted:var(--ink-80); --faint:var(--ink-60); --rule:var(--rule-c); --grid:var(--hairline);
+  --accent:var(--ink); --seal:var(--ink); --sold:var(--ink); --line:var(--ink); --sold-line:var(--ink);
+  --patina:var(--patina-true); --patina-700:var(--patina-true); --patina-300:var(--patina-true); --patina-hi:var(--patina-true);
+  /* bronze leaves the home: whatever still asks for it gets the ink's own greys */
+  --bronze:var(--ink-60); --bronze-300:var(--hairline); --bronze-500:var(--ink-60); --bronze-600:var(--ink-60); --bronze-700:var(--ink-80); --bronze-800:var(--ink);
+  --bronze-rgb:100,106,107; --bronze-300-rgb:212,216,215;
+  /* the ink bands (the picture's band, the footer's ground): limestone text, captions a step back */
+  --band:var(--ink); --band-fg:var(--limestone); --band-muted:#ADB2B1; --band-rule:#2B2F33; --hero-rgb:20,22,26; --hero-lede:var(--hairline);
+  --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M.5.5 5 5 9.5.5' fill='none' stroke='%2314161A'/%3E%3C/svg%3E");
+  --display:'Archivo','Archivo fallback','Helvetica Neue',Arial,sans-serif; --body:var(--display);
+  --max:1360px;
+  line-height:1.55;font-size:17px
+}
+:root[data-theme="dark"] body.home{
+  --bg:var(--ink); --sheet:#1B1E22; --fg:var(--limestone); --muted:#C9CDCC; --faint:#ADB2B1; --rule:#3A3F43; --grid:#2B2F33;
+  --accent:var(--patina-true); --seal:var(--limestone); --sold:var(--limestone); --line:var(--limestone); --sold-line:var(--limestone);
+  --bronze-500:#ADB2B1; --bronze-600:#ADB2B1; --bronze-700:#C9CDCC; --band:#0E1013; --band-rule:#2B2F33;
+  --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M.5.5 5 5 9.5.5' fill='none' stroke='%23EAEEEC'/%3E%3C/svg%3E")
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body.home{
+  --bg:var(--ink); --sheet:#1B1E22; --fg:var(--limestone); --muted:#C9CDCC; --faint:#ADB2B1; --rule:#3A3F43; --grid:#2B2F33;
+  --accent:var(--patina-true); --seal:var(--limestone); --sold:var(--limestone); --line:var(--limestone); --sold-line:var(--limestone);
+  --bronze-500:#ADB2B1; --bronze-600:#ADB2B1; --bronze-700:#C9CDCC; --band:#0E1013; --band-rule:#2B2F33;
+  --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M.5.5 5 5 9.5.5' fill='none' stroke='%23EAEEEC'/%3E%3C/svg%3E")}}
+/* (the window's own ground under the page, the same as --bg above; html sits outside body, so it is named again here) */
+html:has(body.home){background:#EAEEEC}
+:root[data-theme="dark"]:has(body.home){background:#14161A}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]):has(body.home){background:#14161A}}
+body.home ::selection{background:var(--patina-wash);color:var(--ink)}
+/* the paper is smooth: no grain on the ground or the header */
+body.home::after,body.home header.site::after{display:none}
+/* one register of type: words are set as written, never in spaced capitals. A rule that wants tracking names it in --ls */
+body.home *,body.home *::before,body.home *::after{text-transform:none!important;letter-spacing:var(--ls,normal)!important}
+body.home :is(h1,h2,h3,.display){font-family:var(--display);font-weight:700;font-stretch:72%;line-height:.95;--ls:-.02em}
+body.home h3{font-weight:600;font-stretch:88%;line-height:1.1;--ls:-.01em}
+body.home :is(b,strong){font-weight:600}
+/* Archivo is drawn upright only: what once leaned (the map's place names, the letter's blanks) stands */
+body.home *,body.home *::placeholder{font-style:normal!important}
+
+/* the header: the wordmark alone (the massif is retired), the sections in plain words */
+/* (a solid ground, never a blur: a backdrop filter would make the header the frame of the drawer it opens) */
+body.home header.site{background:var(--bg);border-color:transparent}
+body.home header.site.scrolled,body.home header.site:not(.top){border-color:var(--rule)}
+body.home .mark .sym{display:none}
+body.home .mark{translate:none;align-items:center}
+@media (min-width:821px){body.home .mark{--wm:14px}}
+body.home nav.main a,body.home .mk-btn{font-size:15px;color:var(--muted)}
+body.home nav.main a:is(:hover,[aria-current]),body.home .mk-btn:hover{color:var(--fg)}
+body.home .lang a{font-size:13px}
+
+/* buttons: ink slabs with the words in sentence case */
+body.home .btn{font-size:15px;font-weight:500;padding:17px 22px;border-radius:2px;gap:14px}
+body.home .btn svg{width:18px}
+
+/* ---- First screen: the words on the left, the Monday sheet on the right -------------------------------------------- */
+.ih{padding-block:calc(var(--hdr) + clamp(20px,4vh,52px)) clamp(32px,5vh,56px);border-top:0}
+.ih-board{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(28px,4vw,72px);min-height:calc(100svh - var(--hdr) - clamp(52px,9vh,108px));align-items:stretch}
+.ih-words{display:flex;flex-direction:column;justify-content:space-between;gap:28px}
+.ih h1{font-weight:720;font-stretch:70%;font-size:clamp(46px,min(6.1vw,11.4vh),100px);line-height:.9;--ls:-.025em;margin:0;max-width:none;text-wrap:balance}
+.ih .lede{font-size:clamp(17px,1.3vw,19px);line-height:1.5;color:var(--muted);max-width:30em;margin:0 0 26px}
+.ih .row{margin:0}
+.ih-more{margin:18px 0 0;font-size:15px}
+.ih-fig{margin:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto auto;gap:14px;border-top:3px solid var(--fg);padding-top:16px;min-width:0}
+.ih-read{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:end;gap:clamp(14px,2vw,32px)}
+.ih-read p{margin:0}
+.ih-n{display:flex;align-items:flex-end;font-weight:800;font-stretch:62%;font-size:clamp(112px,min(13.6vw,23vh),224px);line-height:.74;--ls:-.04em;font-variant-numeric:lining-nums tabular-nums}
+.ih-n b{font-weight:inherit}
+.ih-n .of{font-size:.3em;font-weight:500;color:var(--faint);margin:0 0 .1em .18em;--ls:-.01em}
+.ih-what{font-size:17px;line-height:1.3;max-width:14ch;padding-bottom:4px}
+.ih-wk{text-align:right;padding-bottom:2px}
+.ih-wk b{display:block;font-weight:700;font-stretch:70%;font-size:clamp(34px,3.4vw,54px);line-height:1;font-variant-numeric:lining-nums tabular-nums}
+.ih-wk > span{font-size:14px;color:var(--faint)}
+.ih-chart{position:relative;min-height:240px;cursor:crosshair;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.ih-chart .ins-curve{position:absolute;inset:0}
+.ih-chart svg{display:block;width:100%;height:100%;overflow:visible}
+.ic-t{font:400 13px var(--body);fill:var(--faint);font-variant-numeric:tabular-nums}
+.ic-pt{fill:var(--fg);font-weight:600}
+.ic-m{fill:var(--fg);font-weight:500}
+.ic-grid{stroke:var(--grid);stroke-width:1}
+.ic-axis{stroke:var(--fg);stroke-width:1.5}
+.ic-lim{stroke:var(--fg);stroke-width:1.25}
+.ic-plan{fill:none;stroke:var(--faint);stroke-width:1.5;stroke-dasharray:5 5}
+.ic-ahead{fill:var(--patina)}
+.ic-act{fill:none;stroke:var(--fg);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.ic-proj{fill:none;stroke:var(--fg);stroke-width:2;stroke-dasharray:1 5;stroke-linecap:round}
+.ic-now{stroke:var(--fg);stroke-width:1}
+.ic-dot{fill:var(--fg)}
+:root[data-theme="dark"] .ic-ahead{fill-opacity:.75}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ic-ahead{fill-opacity:.75}}
+/* the slider lies under the curve's foot, unseen until the keyboard brings it forward */
+.ih-scrub{position:absolute;left:0;right:0;bottom:-8px;height:30px}
+.ih-scrub input{width:100%;height:30px;margin:0;opacity:0;cursor:ew-resize;accent-color:var(--fg)}
+.ih-scrub input:focus-visible{opacity:1;outline-offset:2px}
+html:not(.js) .ih-scrub{display:none}
+html:not(.js) .ih-chart{display:none}
+/* the readings: against the plan and the deposits move with the week; the two forecasts are this week's */
+.ins-facts{display:flex;flex-wrap:wrap;gap:8px clamp(18px,3vw,44px);margin:0;padding-top:10px;border-top:1px solid var(--rule);font-size:14px;line-height:1.35}
+.ins-facts div{min-width:0}
+.ins-facts dt{color:var(--faint)}
+.ins-facts dd{margin:2px 0 0;font-size:20px;font-weight:600;color:var(--fg);font-variant-numeric:lining-nums tabular-nums}
+.ins-facts .f-up dd{display:inline-block;padding:0 6px;margin-left:-6px;background:var(--patina);color:var(--ink)}
+.ins-facts .f-fc dd{transition:color var(--t-move) var(--ease-out)}
+/* (before it, their figures step back to the labels' grey, which still reads at full contrast: never a fade) */
+.ins-facts.past .f-fc dd{color:var(--faint);font-weight:500}
+/* the building lying down: levels 4 to 34 left to right, the city side over the bay side */
+.ins-lie{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;align-items:center;font-size:12.5px;line-height:1.3;color:var(--faint)}
+.lie-row{display:grid;grid-template-columns:repeat(31,minmax(0,1fr));gap:3px}
+.lie-row i{display:block;height:15px;box-shadow:inset 0 0 0 1px var(--rule);transition:background-color .25s var(--ease-out),box-shadow .25s var(--ease-out)}
+.lie-row i.open{box-shadow:inset 0 0 0 1.5px var(--fg)}
+.lie-row i.sold{background:var(--fg);box-shadow:none}
+.lie-row i.res{background:repeating-linear-gradient(45deg,var(--fg) 0 1.5px,transparent 1.5px 5px);box-shadow:inset 0 0 0 1.5px var(--fg)}
+/* (the releases span 8, 9 and 14 levels: levels 4 to 11, 12 to 20 and 21 to 34, as tools/building.py has them) */
+.lie-rel{grid-column:2;display:grid;grid-template-columns:8fr 9fr 14fr;gap:3px}
+.lie-rel span{border-top:1.5px solid var(--muted);padding-top:4px}
+.lie-rel b{font-weight:500;color:var(--fg)}
+.ih-fig figcaption{font-size:13px;line-height:1.4;color:var(--faint)}
+@media (prefers-reduced-motion:reduce){.lie-row i,.ins-facts .f-fc dd{transition:none}}
+
+/* ---- Screen two: what changes next Monday, on the page's one patina field ------------------------------------------------------------------ */
+.mv{background:var(--patina-true);color:var(--ink);padding-block:clamp(64px,11vh,128px);border-top:0;
+  --fg:var(--ink);--muted:var(--ink-80);--faint:var(--ink-80);--rule:rgba(20,22,26,.28);--accent:var(--ink)}
+.mv-grid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(28px,4vw,72px)}
+.mv h2{font-weight:720;font-stretch:70%;font-size:clamp(40px,4.4vw,72px);line-height:.92;margin:0 0 20px}
+.mv-head p{color:var(--muted);max-width:30em;margin:0 0 22px}
+.mv-head .more{color:var(--ink)}
+.mv-table{width:100%;border-collapse:collapse;font-size:16px;line-height:1.45}
+.mv-table th{text-align:left;font-weight:500;color:var(--faint);font-size:13px;padding:0 16px 10px 0;border-bottom:1.5px solid var(--fg)}
+.mv-table td{padding:16px 16px 16px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+.mv-table td.num{font-weight:700;font-stretch:70%;font-size:30px;line-height:1}
+.mv-table td.mv-do{color:var(--ink);font-weight:650;white-space:nowrap}
+.mv-table td:last-child{color:var(--ink-80)}
+.mv-nh{margin:40px 0 0;font-family:var(--body);font-size:14px;font-weight:500;font-stretch:100%;line-height:1.3;color:var(--faint);--ls:normal}
+.mv-next{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 36px}
+.mv-next li{border-top:1.5px solid var(--ink);padding-top:12px;color:var(--ink)}
+.mv-foot{grid-column:1/-1;margin:8px 0 0;font-size:13px;color:var(--ink-80)}
+
+/* ---- The rest of the sheet, in the same hand ----------------------------------------------------------------------- */
+body.home .head :is(h2,.display){font-weight:720;font-stretch:70%}
+body.home .tr-i h3{font-size:clamp(24px,2.2vw,32px)}
+body.home .shot-head .more{color:var(--patina-true)}
+body.home .shot{--accent:var(--patina-true)}
+/* the map's names keep the width their places were set for: Archivo a little narrowed takes Cormorant's measure */
+body.home .chart svg text{font-stretch:68%}
+body.home .mk-list dd{font-weight:400;font-size:clamp(19px,1.5vw,22px)}
+body.home .mk-list dt{font-weight:500;font-size:14px}
+body.home .mk-list > div:first-child dt,body.home .lv.now .when{color:var(--fg)}
+/* on the map, patina marks the places open now as a fill ringed in ink, and their names stay ink */
+body.home .chart .sv .now-k{fill:var(--fg)}
+body.home .chart :is(.ov .pt.now,.sv .cp){stroke:var(--fg)}
+body.home #contact h2.display{font-weight:800;font-stretch:64%;line-height:.88}
+
+@media (min-width:821px) and (max-width:1100px){
+  .ih-board{grid-template-columns:minmax(0,1fr);min-height:0}
+  .ih-words{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:28px 40px;align-items:end}
+  .ih-chart{min-height:300px}
+  .mv-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:820px){
+  .ih{padding-block:calc(var(--hdr) + 20px) 36px}
+  .ih-board{grid-template-columns:minmax(0,1fr);min-height:0;gap:32px}
+  .ih h1{font-size:clamp(44px,12.8vw,60px)}
+  .ih .lede{font-size:16.5px;margin-bottom:22px}
+  .ih-read{grid-template-columns:auto minmax(0,1fr)}
+  .ih-n{font-size:clamp(104px,33vw,140px)}
+  .ih-what{font-size:15px}
+  .ih-wk{grid-column:1/-1;text-align:left;display:flex;gap:10px;align-items:baseline}
+  .ih-wk b{font-size:30px}
+  .ih-chart{min-height:250px}
+  .lie-row{gap:2px}.lie-row i{height:12px}
+  .lie-rel{font-size:11.5px}.lie-rel b{display:block}
+  .ins-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px}
+  .ins-facts dd{font-size:18px}
+  .mv-grid{grid-template-columns:minmax(0,1fr)}
+  .mv-next{grid-template-columns:minmax(0,1fr)}
+  .mv-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .mv-table,.mv-table tbody{display:block}
+  .mv-table tr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;padding:16px 0;border-bottom:1px solid var(--rule)}
+  .mv-table td{border:0;padding:0}
+  .mv-table td.num{grid-row:1/4;font-size:28px}
+  .mv-table td.mv-do{white-space:normal}
+}
