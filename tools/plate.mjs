@@ -64,14 +64,10 @@ for (const [f, lang] of Object.entries(BRIEFS)) {
 const i = process.argv.indexOf('--social');
 if (i > 0) {
   const DIR = resolve(process.argv[i + 1]); if (!existsSync(DIR)) mkdirSync(DIR, { recursive: true });
-  const html = readFileSync(resolve(ROOT, 'index.html'), 'utf8');
-  const WM = html.match(/id="cm-wm"[^>]*d="([^"]+)"/)[1];
-  const MARK = 'M50 0l-100 0l42.9-60.06l4.85 48.06l4.5 0l7.56-44.27z';
-  const lockup = (lx, ly, cap) => { // the header's proportions: mark 22/13 of the cap height, gap 7/13, on the baseline
-    const mh = cap * 22 / 13, ms = mh / 60.06, mw = 100 * ms, gap = cap * 7 / 13;
-    return `<path fill="${BRONZE}" transform="translate(${(lx + mw / 2).toFixed(2)} ${ly}) scale(${ms.toFixed(4)})" d="${MARK}"/>` +
-      `<path fill="${IVORY}" fill-rule="evenodd" transform="translate(${(lx + mw + gap).toFixed(2)} ${ly}) scale(${(cap / 1000).toFixed(5)})" d="${WM}"/>`;
-  };
+  const sig = readFileSync(resolve(ROOT, 'media/sig.svg'), 'utf8');
+  const WM = sig.match(/<path id="sig" d="([^"]+)"/)[1]; // the wordmark's display drawing: cap 1000, baseline at 1000
+  const lockup = (lx, ly, cap) => // the wordmark alone (the massif is retired), its baseline at ly
+    `<path fill="${IVORY}" transform="translate(${lx} ${(ly - cap).toFixed(2)}) scale(${(cap / 1000).toFixed(5)})" d="${WM}"/>`;
   // name, size, the plate's box [x, y, w, h] and stroke scale, the lockup [x, baseline, cap height]
   const SOCIAL = [
     ['x-header-1500x500', 1500, 500, [860, 150, 520, 200, 2.2], [140, 262, 26]],      // the lockup clear above X's avatar, bottom left

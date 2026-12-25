@@ -88,7 +88,7 @@ const chrome = (ink) => { onInk = ink; const v = ink ? tones.ink : tones.page; i
 tone(); chrome(false);
 if (header && grounds.length) {
 let raf = 0, key = '', lead = [];
-const sym = header.querySelector('.mark .sym');
+const wm = header.querySelector('.mark .wm');
 header.classList.add('lk');
 const leads = () => { const F = header.offsetHeight + 1; lead = grounds.map((g) => g.getBoundingClientRect().top + scrollY <= F); };
 leads();
@@ -105,7 +105,7 @@ if (u > 0 && t < H) { a = Math.min(a, Math.max(0, t)); b = Math.max(b, Math.min(
 if (t <= m && u > m) over = true;
 if (t <= F && u > F) foot = true;
 });
-const s = sym && sym.getBoundingClientRect(), lo = Math.min(m - 12, s ? s.top - y0 - 2 : m), hi = Math.max(m + 12, s ? s.bottom - y0 + 2 : m);
+const s = wm && wm.getBoundingClientRect(), lo = Math.min(m - 12, s ? s.top - y0 - 2 : m), hi = Math.max(m + 12, s ? s.bottom - y0 + 2 : m);
 if (b > lo && b < hi) b = over ? hi : lo;
 if (a > lo && a < hi) a = over ? lo : hi;
 const k = b > a ? Math.round(a) + 'px ' + Math.round(b) + 'px' : '0px 0px';
