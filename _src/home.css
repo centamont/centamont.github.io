@@ -1487,7 +1487,7 @@ body.home .tr-i h3{font-size:clamp(24px,2.2vw,32px)}
 body.home .shot-head .more{color:var(--patina-hi)}
 body.home .shot{--accent:var(--patina-hi)}
 /* the map's names keep the width their places were set for: Archivo a little narrowed takes Cormorant's measure */
-body.home .chart svg text{font-stretch:82%}
+body.home .chart svg text{font-stretch:68%}
 body.home .mk-list dd{font-weight:400;font-size:clamp(19px,1.5vw,22px)}
 body.home .mk-list dt{font-weight:500;font-size:14px}
 body.home #contact h2.display{font-weight:800;font-stretch:64%;line-height:.88}
