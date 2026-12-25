@@ -1444,8 +1444,9 @@ html:not(.js) .ih-chart{display:none}
 .ins-facts dt{color:var(--faint)}
 .ins-facts dd{margin:2px 0 0;font-size:20px;font-weight:600;color:var(--fg);font-variant-numeric:lining-nums tabular-nums}
 .ins-facts .f-up dd{color:var(--patina)}
-.ins-facts .f-fc{transition:opacity var(--t-move) var(--ease-out)}
-.ins-facts.past .f-fc{opacity:.38}
+.ins-facts .f-fc dd{transition:color var(--t-move) var(--ease-out)}
+/* (before it, their figures step back to the labels' grey, which still reads at full contrast: never a fade) */
+.ins-facts.past .f-fc dd{color:var(--faint);font-weight:500}
 /* the building lying down: levels 4 to 34 left to right, the city side over the bay side */
 .ins-lie{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;align-items:center;font-size:12.5px;line-height:1.3;color:var(--faint)}
 .lie-row{display:grid;grid-template-columns:repeat(31,minmax(0,1fr));gap:3px}
@@ -1458,7 +1459,7 @@ html:not(.js) .ih-chart{display:none}
 .lie-rel span{border-top:1.5px solid var(--muted);padding-top:4px}
 .lie-rel b{font-weight:500;color:var(--fg)}
 .ih-fig figcaption{font-size:13px;line-height:1.4;color:var(--faint)}
-@media (prefers-reduced-motion:reduce){.lie-row i,.ins-facts .f-fc{transition:none}}
+@media (prefers-reduced-motion:reduce){.lie-row i,.ins-facts .f-fc dd{transition:none}}
 
 /* ---- Screen two: what changes next Monday, on ink ------------------------------------------------------------------ */
 .mv{background:var(--band);color:var(--band-fg);padding-block:clamp(64px,11vh,128px);border-top:0;
