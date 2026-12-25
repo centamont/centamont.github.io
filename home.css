@@ -959,12 +959,9 @@ body.home .head :is(h2,.display){font-weight:720;font-stretch:70%}
 body.home .tr-i h3{font-size:clamp(24px,2.2vw,32px)}
 body.home .shot-head .more{color:var(--patina-true)}
 body.home .shot{--accent:var(--patina-true)}
-body.home .chart svg text{font-stretch:68%}
 body.home .mk-list dd{font-weight:400;font-size:clamp(19px,1.5vw,22px)}
 body.home .mk-list dt{font-weight:500;font-size:14px}
 body.home .mk-list > div:first-child dt,body.home .lv.now .when{color:var(--fg)}
-body.home .chart .sv .now-k{fill:var(--fg)}
-body.home .chart :is(.ov .pt.now,.sv .cp){stroke:var(--fg)}
 body.home #contact h2.display{font-weight:800;font-stretch:64%;line-height:.88}
 @media (min-width:821px) and (max-width:1100px){
   .ih-board{grid-template-columns:minmax(0,1fr);min-height:0}

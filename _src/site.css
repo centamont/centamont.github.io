@@ -1962,5 +1962,23 @@ body.limestone .lang a{font-size:13px}
 /* buttons: ink slabs with the words in sentence case */
 body.limestone .btn{font-size:15px;font-weight:500;padding:17px 22px;border-radius:2px;gap:14px}
 body.limestone .btn svg{width:18px}
+/* the weekly pace (the developers page, the weekly report) drawn as the home page's curve: the plan dashed in grey, the
+   contracts a heavy ink line, and the field between them in patina wherever the contracts lead (tools/building.py draws
+   it; the old sheet leaves it out) */
+.rp-ahead{display:none}
+body.limestone .rp-ahead{display:inline;fill:var(--patina-true);stroke:none}
+:root[data-theme="dark"] body.limestone .rp-ahead{fill-opacity:.75}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body.limestone .rp-ahead{fill-opacity:.75}}
+body.limestone .rp-t{font-weight:400}
+body.limestone .rp-grid{stroke:var(--grid);stroke-dasharray:none}
+body.limestone .rp-axis{stroke:var(--fg);stroke-width:1.5}
+body.limestone .rp-lim{stroke:var(--fg);stroke-width:1.25px;stroke-dasharray:none;opacity:1}
+body.limestone .rp-plan{stroke:var(--faint);stroke-width:1.5;stroke-dasharray:5 5;opacity:1}
+body.limestone .rp-act{stroke:var(--fg);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+body.limestone .rp-dot{fill:var(--fg);stroke:none}
+body.limestone .rp-now{stroke:var(--fg);stroke-dasharray:none;opacity:1}
+body.limestone .rp-proj{stroke-width:2;stroke-dasharray:1 5}
+/* (on the narrowest phones the figures take Archivo's narrower width, so the forecast's week stays inside the sheet) */
+@media (max-width:420px){body.limestone .rp-pace :is(.rp-t,.rp-m){font-stretch:75%}}
 /* on paper the sheet is white, whatever the theme on screen */
 @media print{:root:not([data-print]) body.limestone{--bg:#fff;--sheet:#fff;--fg:var(--ink);--muted:var(--ink-80);--faint:var(--ink-60);--rule:var(--rule-c);--grid:var(--hairline);--accent:var(--ink);--seal:var(--ink);--sold:var(--ink);--line:var(--ink);--sold-line:var(--ink);--band:#fff;--band-fg:var(--ink);--band-muted:var(--ink-80);--band-rule:var(--rule-c);color-scheme:light}html:has(body.limestone){background:#fff!important}}
