@@ -54,7 +54,7 @@ const CSS = `
 html,body{margin:0;width:${W}px;height:${H}px;overflow:hidden;background:var(--bg)}
 .og{position:relative;width:${W}px;height:${H}px;overflow:hidden}
 .og .top{position:absolute;left:${M}px;right:${M}px;top:52px;display:flex;justify-content:space-between;align-items:flex-end}
-.og .mark{--sym:40px;--wm:24px;--cap:3px;translate:none;padding:0;margin:0;color:var(--fg)}
+.og .mark{--wm:26px;padding:0;margin:0;color:var(--fg)}
 .og .mark::before{display:none}
 .og .lab{font:500 17px/1 var(--body);letter-spacing:.2em;text-transform:uppercase;color:var(--faint)}
 .og .tt{position:absolute;left:${M - 4}px;top:128px}

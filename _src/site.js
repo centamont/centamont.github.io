@@ -133,7 +133,7 @@
   tone(); chrome(false);
   if (header && grounds.length) {
     let raf = 0, key = '', lead = [];
-    const sym = header.querySelector('.mark .sym');
+    const wm = header.querySelector('.mark .wm');
     header.classList.add('lk');
     // (a ground that starts at the header's foot as the page opens, as on private-clients.html, runs up under it: the bar
     // stands in its ink from the start, and lets it go only at the ground's foot)
@@ -155,9 +155,9 @@
         if (t <= m && u > m) over = true;
         if (t <= F && u > F) foot = true;
       });
-      // (an edge never stands across the bar's type: from just above the mark's peaks to 12px past the middle it steps over
+      // (an edge never stands across the bar's type: from just above the wordmark's caps to 12px past the middle it steps over
       // the type at once, with the type's colour, so the mark and the links are always whole on one ground)
-      const s = sym && sym.getBoundingClientRect(), lo = Math.min(m - 12, s ? s.top - y0 - 2 : m), hi = Math.max(m + 12, s ? s.bottom - y0 + 2 : m);
+      const s = wm && wm.getBoundingClientRect(), lo = Math.min(m - 12, s ? s.top - y0 - 2 : m), hi = Math.max(m + 12, s ? s.bottom - y0 + 2 : m);
       if (b > lo && b < hi) b = over ? hi : lo;
       if (a > lo && a < hi) a = over ? lo : hi;
       const k = b > a ? Math.round(a) + 'px ' + Math.round(b) + 'px' : '0px 0px';

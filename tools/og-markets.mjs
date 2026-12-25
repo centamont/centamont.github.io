@@ -93,7 +93,7 @@ const CSS = `
 html,body{margin:0;width:${W}px;height:${H}px;overflow:hidden;background:var(--bg)}
 .og{position:relative;width:${W}px;height:${H}px;overflow:hidden}
 .og .top{position:absolute;left:64px;right:64px;top:52px;display:flex;justify-content:space-between;align-items:flex-end}
-.og .mark{--sym:40px;--wm:24px;--cap:3px;translate:none;padding:0;margin:0;color:var(--fg)}
+.og .mark{--wm:26px;padding:0;margin:0;color:var(--fg)}
 .og .mark::before{display:none}
 .og .lab{font:500 17px/1 var(--body);letter-spacing:.2em;text-transform:uppercase;color:var(--faint)}
 .og h1{position:absolute;left:60px;top:120px;margin:0;font:300 104px/1 var(--display);letter-spacing:-.01em;color:var(--fg);max-width:none;white-space:nowrap}

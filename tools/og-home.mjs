@@ -1,8 +1,9 @@
 // The share card (1200 × 630) of the home pages, which the privacy, terms and 404 pages share too, in
 // English, Spanish and Portuguese. A preview is seen small (a chat bubble, a search result, a square crop in WhatsApp
-// or Google's lens), so the card says one thing at any size: the stacked lockup, centred, on ink, over the words of the
+// or Google's lens), so the card says one thing at any size: the wordmark, centred, on ink, over the words of the
 // practice, with Brickell at night across Biscayne Bay rising from the foot of the card. Everything that matters stands
-// inside the middle 630 × 630, so a square crop keeps it whole. The mark and wordmark are read from index.html, the
+// inside the middle 630 × 630, so a square crop keeps it whole. The wordmark is read from media/sig.svg (its display
+// drawing; the header's small cut is for 16px and under), the
 // photograph is the one the South Florida page carries (already through tools/grade.py), and nothing is copied by hand.
 // Run it from the repo root, then raise the ?v= on the pages' og:image:
 //   node tools/og-home.mjs        writes og.jpg and its es/ and pt/ twins, and the old og.png and og-site.png names as
@@ -17,7 +18,7 @@ const W = 1200, H = 630;
 const MAX_KB = 240; // the site's test allows 250 KB a card
 const PHOTO = 'media/brickell-night-2400.jpg';
 
-// the line under the lockup, in each language
+// the line under the wordmark, in each language
 const WORDS = {
   en: 'New development · Private clients',
   es: 'Nuevos desarrollos · Clientes privados',
@@ -30,17 +31,16 @@ const OUT = { en: '', es: 'es/', pt: 'pt/' };
 // set from y 185 the towers rise to y 315, clear of the line of words, and the lit water fills the last 100px. The
 // sky above the towers is taken down to ink, so the photograph has no edge.
 const CSS = `
-@font-face{font-family:Jost;font-weight:500;src:url(/fonts/jost-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Archivo;font-weight:100 900;font-stretch:62% 125%;src:url(/fonts/archivo-latin-wdth-wght-normal.woff2) format("woff2")}
 *{margin:0;box-sizing:border-box}
 html,body{width:${W}px;height:${H}px;overflow:hidden;background:#14161A}
 .ph{position:absolute;left:0;right:0;top:185px;bottom:0;background:url(/${PHOTO}) 50% 0/1200px auto no-repeat;filter:saturate(.9)}
 .ph::after{content:"";position:absolute;inset:0;background:linear-gradient(#14161A,#14161A 14%,rgba(20,22,26,.72) 30%,rgba(20,22,26,.12) 45%,rgba(20,22,26,0) 60%,rgba(20,22,26,0) 78%,rgba(20,22,26,.45))}
 .vel{position:absolute;inset:0;background:url(/grain.png);opacity:.08}
-.lk{position:absolute;left:0;right:0;top:44px;display:flex;flex-direction:column;align-items:center}
-.lk .sym{width:146px;height:auto;color:#B8976A}
-.lk .wm{width:410px;height:auto;margin-top:40px;color:#F4F0E8}
-.rule{position:absolute;left:576px;width:48px;top:252px;height:1px;background:#B8976A}
-.line{position:absolute;left:0;right:0;top:270px;text-align:center;font:500 14px/1 Jost;letter-spacing:.32em;text-transform:uppercase;color:#E4DCCB;padding-left:.32em}`;
+.lk{position:absolute;left:0;right:0;top:128px;display:flex;justify-content:center}
+.lk svg{width:520px;height:auto;overflow:visible;color:#EAEEEC}
+.rule{position:absolute;left:576px;width:48px;top:232px;height:2px;background:#8DB7AC}
+.line{position:absolute;left:0;right:0;top:254px;text-align:center;font:500 21px/1 Archivo;font-stretch:96%;color:#EAEEEC}`;
 
 // ---- Playwright, from the repo or from NODE_PATH, and a browser: Playwright's own, else a Chromium found on the machine
 async function chromiumLib() {
@@ -74,10 +74,9 @@ const server = createServer((req, res) => {
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const BASE = `http://127.0.0.1:${server.address().port}/`;
 
-// the mark and the wordmark, as the header draws them
-const home = readFileSync(resolve(ROOT, 'index.html'), 'utf8');
-const sym = home.match(/<svg class="sym"[\s\S]*?<\/svg>/)[0];
-const wm = home.match(/<svg class="wm"[\s\S]*?<\/svg>/)[0].replace(/ id="[^"]*"/g, '');
+// the wordmark, as the footer signs it
+const sig = readFileSync(resolve(ROOT, 'media/sig.svg'), 'utf8');
+const wm = `<svg viewBox="${sig.match(/viewBox="([^"]+)"/)[1]}" aria-hidden="true"><path fill="currentColor" d="${sig.match(/<path id="sig" d="([^"]+)"/)[1]}"/></svg>`;
 
 const browser = await launch(await chromiumLib());
 const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
@@ -93,7 +92,7 @@ async function jpeg(out) {
 }
 
 for (const [lang, dir] of Object.entries(OUT)) {
-  cardHtml = `<!doctype html><html lang="${lang}"><meta charset="utf-8"><style>${CSS}</style><div class="ph"></div><div class="vel"></div><div class="lk">${sym}${wm}</div><i class="rule"></i><p class="line">${WORDS[lang]}</p>`;
+  cardHtml = `<!doctype html><html lang="${lang}"><meta charset="utf-8"><style>${CSS}</style><div class="ph"></div><div class="vel"></div><div class="lk">${wm}</div><i class="rule"></i><p class="line">${WORDS[lang]}</p>`;
   await page.goto(BASE + '__card.html', { waitUntil: 'load' });
   await page.evaluate(() => document.fonts.ready);
   await jpeg(`${dir}og.jpg`);
