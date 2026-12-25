@@ -479,3 +479,5 @@ body.limestone :is(.prose,.cap) .mk-fold summary{font-size:15px}
 body.limestone .prose.lead h2:first-child + p::first-letter,body.limestone .prose.lead h2:first-child + .side + p::first-letter{float:none;font:inherit;padding:0;color:inherit}
 body.limestone .mk-launch .sold{fill:var(--patina-true);fill-opacity:.55}
 @media (max-width:600px){body.limestone .mk-fig .dmap text{font-stretch:62%}}
+body.limestone .prose,body.limestone main.page:not(.wide):not(.lot) > .wrap > .prose{font-size:19px;max-width:638px}
+@media (max-width:640px){body.limestone .prose{font-size:18px}}

@@ -651,3 +651,8 @@ body.limestone .mk-launch .sold{fill:var(--patina-true);fill-opacity:.55}
 /* (on a phone the district maps' names stand at 13px against a much narrower plate, so they take Archivo's narrowest
    width, and the few set at the plate's edge are moved clear by their own --ph) */
 @media (max-width:600px){body.limestone .mk-fig .dmap text{font-stretch:62%}}
+/* the reading column: Archivo's tall x-height reads at a smaller size than the old serif did, so the column keeps its
+   width (638px, as the meta line above it) and the text steps down to 19px, 18px on a phone, which also keeps each
+   market page within its sixteen phone screens */
+body.limestone .prose,body.limestone main.page:not(.wide):not(.lot) > .wrap > .prose{font-size:19px;max-width:638px}
+@media (max-width:640px){body.limestone .prose{font-size:18px}}
