@@ -73,6 +73,10 @@
     addEventListener('resize', () => { if (nav.classList.contains('open') && getComputedStyle(btn).display === 'none') close(); });
     btn.addEventListener('click', () => show(!nav.classList.contains('open')));
     nav.addEventListener('click', (e) => { if (e.target.closest('a')) close(); });
+    // (the drawer's "Write to us" opens the letter, on this page or on the home page: on this page the drawer has to go
+    // first, so the letter it scrolls to is no longer inert behind it)
+    const hd = document.querySelector('.tools .hd');
+    if (hd) hd.addEventListener('click', close);
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav.classList.contains('open')) { close(); btn.focus(); } });
     document.addEventListener('click', (e) => { if (nav.classList.contains('open') && !e.target.closest('header.site')) close(); });
   }
