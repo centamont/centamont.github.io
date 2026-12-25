@@ -847,11 +847,7 @@ main.page .firm-record{margin-top:clamp(40px,5vw,64px);padding-block:clamp(28px,
    The pages that carry body.limestone (site.css) keep their drawings and their order; here their figures take the new
    sheet's hand: numerals in Archivo's condensed bold, residences under contract in ink (as the home page's building lying
    down has them), no italic, no bronze. */
-/* the map's names keep the width their places were set for: Archivo a little narrowed takes Cormorant's measure */
-body.limestone .chart svg text{font-stretch:68%}
-/* on the map, patina marks the places open now as a fill ringed in ink, and their names stay ink */
-body.limestone .chart .sv .now-k{fill:var(--fg)}
-body.limestone .chart :is(.ov .pt.now,.sv .cp){stroke:var(--fg)}
+/* (the maps' names and points are set in site.css, since the market pages draw the same survey) */
 /* sequence numerals and counts: the condensed bold of the home page's count, in ink */
 body.limestone .seq{font-weight:700;font-stretch:70%;color:var(--fg)}
 body.limestone .dv-rise .sn{font-family:var(--display);font-weight:700;font-stretch:70%;color:var(--fg)}

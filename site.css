@@ -1284,6 +1284,9 @@ body.limestone .rp-dot{fill:var(--fg);stroke:none}
 body.limestone .rp-now{stroke:var(--fg);stroke-dasharray:none;opacity:1}
 body.limestone .rp-proj{stroke-width:2;stroke-dasharray:1 5}
 @media (max-width:420px){body.limestone .rp-pace :is(.rp-t,.rp-m){font-stretch:75%}}
+body.limestone .chart svg text{font-stretch:68%}
+body.limestone .chart .sv .now-k{fill:var(--fg)}
+body.limestone .chart :is(.ov .pt.now,.sv .cp){stroke:var(--fg)}
 body.limestone .prose .side{border-top-color:var(--fg)}
 body.limestone .prose .side b{font-weight:700;font-stretch:70%;font-size:80px;line-height:.82;--ls:-.02em}
 body.limestone .prose .side.long b{font-size:56px}

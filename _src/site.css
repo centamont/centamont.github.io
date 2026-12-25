@@ -1972,6 +1972,12 @@ body.limestone .rp-now{stroke:var(--fg);stroke-dasharray:none;opacity:1}
 body.limestone .rp-proj{stroke-width:2;stroke-dasharray:1 5}
 /* (on the narrowest phones the figures take Archivo's narrower width, so the forecast's week stays inside the sheet) */
 @media (max-width:420px){body.limestone .rp-pace :is(.rp-t,.rp-m){font-stretch:75%}}
+/* the maps (the markets map on the home and practice pages, the surveys on the market pages): the names keep the width
+   their places were set for, Archivo a little narrowed taking Cormorant's measure; patina marks the places open now as a
+   fill ringed in ink, and their names stay ink */
+body.limestone .chart svg text{font-stretch:68%}
+body.limestone .chart .sv .now-k{fill:var(--fg)}
+body.limestone .chart :is(.ov .pt.now,.sv .cp){stroke:var(--fg)}
 /* the prose of the notes and the market pages: the side figures in the margin in the count's condensed bold; the drop
    capital belongs to the old sheet, so a brief opens on its first word as written */
 body.limestone .prose .side{border-top-color:var(--fg)}
