@@ -723,6 +723,7 @@ test('the letter sends through its form service, and falls back to email', async
     await page.locator('#letter button[data-to="send"]').click();
     await expect(page.locator('#letterNote')).toContainText('Check your email address');
     await page.locator('#letter input[name="email"]').fill('ana@ruiz.example');
+    await page.locator('#letter textarea[name="ps"]').fill('We also have a site in Coconut Grove.');
     await page.locator('#letter button[data-to="send"]').click();
     if (status === 200) await expect(page.locator('#letterNote')).toContainText('Your letter is with the partners');
     else {
@@ -733,6 +734,8 @@ test('the letter sends through its form service, and falls back to email', async
     expect(sent.email).toBe('ana@ruiz.example');
     expect(sent._subject).toBe('Developer: Ana Ruiz of Ruiz Development · Edgewater, 60 residences');
     expect(sent.message.startsWith('Dear partners,')).toBe(true);
+    // the postscript, written freely, closes the letter
+    expect(sent.message.endsWith('With regards,\nAna Ruiz of Ruiz Development\n\nP.S. We also have a site in Coconut Grove.')).toBe(true);
     await expect(page).toHaveURL(/127\.0\.0\.1:4173\/$/);
     await page.unroute(to);
   }
@@ -806,14 +809,32 @@ test('every page runs under its security policy with nothing refused', async ({ 
   expect(refused).toEqual([]);
 });
 
-// One address for every inquiry, written out in every page's title block and behind the menu's handle.
-test('every page gives the office address', async () => {
+// One address for every inquiry, written out in every page's title block. The menu's "Write to us" opens the letter, which
+// is sent from the page (a phone with no mail account set up can still write): the page's own letter where it has one,
+// otherwise the home page's, in the page's language.
+test('every page gives the office address, and its menu opens the letter', async () => {
   const pages = ['', 'journal/', 'es/', 'pt/'].flatMap((d) => readdirSync(d || '.').filter((f) => f.endsWith('.html')).map((f) => d + f));
+  const home = { 'Write to us': '/#letter', 'Escríbanos': '/es/#letter', 'Escreva-nos': '/pt/#letter' };
   const missing = pages.filter((p) => {
-    const html = readFileSync(p, 'utf8');
-    return !html.includes('<a href="mailto:office@centamont.com">office@<wbr>centamont.com</a></dd>') || !html.includes('<a class="hd" href="mailto:office@centamont.com">');
+    const html = readFileSync(p, 'utf8'), hd = [...html.matchAll(/<a class="hd" href="([^"]*)">([^<]*)/g)];
+    return !html.includes('<a href="mailto:office@centamont.com">office@<wbr>centamont.com</a></dd>') || !hd.length || hd.some(([, href, word]) => href !== (html.includes('id="letter"') ? '#letter' : home[word]));
   });
   expect(missing).toEqual([]);
+});
+
+// On a phone, the menu's "Write to us" closes the menu and lands on the letter, ready to write in.
+test('the phone menu writes to us through the letter', async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  for (const [from, to] of [['/developers.html', /\/developers\.html#letter$/], ['/south-florida.html', /\/#letter$/], ['/es/dallas.html', /\/es\/#letter$/]]) {
+    await page.goto(from);
+    await page.locator('#menuBtn').click();
+    await page.locator('.tools .hd').click();
+    await expect(page).toHaveURL(to);
+    await expect(page.locator('html')).not.toHaveClass(/menu-open/);
+    await expect(page.locator('#letter textarea[name="ps"]')).toBeAttached();
+    await expect(page.locator('#letter')).toBeInViewport();
+  }
+  await page.close();
 });
 
 // Every page asks the browser to fetch the next page while a link is hovered or pressed, so the click lands at once.
@@ -859,6 +880,17 @@ test('the firm\'s facts are written from one file', async ({}, info) => {
   try { execFileSync('python3', ['tools/firm.py', '--check'], { encoding: 'utf8' }); }
   catch (e) { out = String(e.stdout || e.message); }
   expect(out, 'a page is stale: run python3 tools/firm.py').toBe('');
+});
+
+// Every law, tax and practice figure the site states is in the rules register, tools/rules.json, with its source and a
+// review date, and every market sheet carries its own next review: a figure past its date, or a page that no longer says
+// what its rule records, fails here until someone reads the source again.
+test('every law and figure is within its review date', async ({}, info) => {
+  test.skip(info.project.name !== 'desktop', 'file check, once');
+  let out = '';
+  try { execFileSync('python3', ['tools/rules.py', '--check'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); }
+  catch (e) { out = String(e.stdout || e.message); }
+  expect(out, 'read the source, then update the page and tools/rules.json (python3 tools/rules.py lists what is due)').toBe('');
 });
 
 // The one building every specimen shows (the tower on the home page: its elevation, stacking plan, pace, price list,

@@ -9,7 +9,7 @@ const cmWords = ({
   es: {
     planner: 'https://centamont.com/es/planificador.html?',
     and: 'y',
-    salute: 'Estimados socios:', sign: 'Saludos cordiales,',
+    salute: 'Estimados socios:', sign: 'Saludos cordiales,', ps: 'P. D. ',
     asks: { where: 'el barrio', units: 'el número de residencias', area: 'la zona', mkt: 'su mercado', niche: 'su especialidad', name: 'su nombre', company: 'el nombre de su empresa', email: 'su correo electrónico' },
     of: ', de ', plan: 'Mi plan: ',
     ask: (l) => 'Complete primero ' + l + ', para que los socios sepan quién les escribe y por qué.',
@@ -162,6 +162,10 @@ document.addEventListener('DOMContentLoaded', function () {
     fields.forEach((i) => { const fit = () => { if (i.classList.contains('miss')) { i.classList.remove('miss'); i.removeAttribute('aria-invalid'); i.removeAttribute('aria-describedby'); remind(); } if (!native) i.style.width = Math.min(Math.max(i.placeholder.length, i.value.length, 3) + 1, 26) + 'ch'; if (i.value) shrink(i); else i.style.fontSize = ''; }; i.addEventListener('input', fit); fit(); });
     let rz = 0; addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => fields.forEach((i) => { if (i.value) shrink(i); })); });
     form.querySelectorAll('.sheet select').forEach((s) => { const fit = () => { if (native) return; s.style.width = s.options[s.selectedIndex].text.length * 0.42 + 1.5 + 'em'; }; s.addEventListener('change', fit); fit(); });
+    // The postscript is the one line the writer fills in freely, for whatever the blanks above do not ask: it starts one
+    // line tall and grows with what is written (field-sizing does this where the browser has it; the height here, elsewhere).
+    const ps = form.elements.ps;
+    if (ps) { const grow = () => { ps.style.height = 'auto'; ps.style.height = ps.scrollHeight + 'px'; }; ps.addEventListener('input', grow); addEventListener('resize', grow); grow(); }
     const text = () => {
       const p = paras.find((x) => !x.hidden), c = p.cloneNode(true), src = [...p.querySelectorAll('input, select')];
       // an optional clause left blank stays out of the letter
@@ -176,7 +180,9 @@ document.addEventListener('DOMContentLoaded', function () {
       if (!/[.!?…]$/.test(body)) body += '.';
       if (req) body += ' ' + req;
       const plan = p.querySelector('.plan-ref') ? '\n\n' + cmSay('plan', 'My plan: ') + planUrl : '';
-      return cmSay('salute', 'Dear partners,') + '\n\n' + body + plan + '\n\n' + cmSay('sign', 'With regards,') + '\n' + (name || '') + (of ? cmSay('of', ' of ') + of : '');
+      // the postscript, where one is written, closes the letter in the writer's own words
+      const post = ps ? ps.value.trim() : '';
+      return cmSay('salute', 'Dear partners,') + '\n\n' + body + plan + '\n\n' + cmSay('sign', 'With regards,') + '\n' + (name || '') + (of ? cmSay('of', ' of ') + of : '') + (post ? '\n\n' + cmSay('ps', 'P.S. ') + post : '');
     };
     const box = document.getElementById('letterCopy'), area = document.getElementById('letterText');
     // (the subject names who is writing, the writer and what the letter is about, so the office can sort one letter from

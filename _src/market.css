@@ -633,19 +633,11 @@ body.limestone .mk-el:is(.mi,.ny) .wl{font-family:var(--body);font-weight:500;fo
 body.limestone .lotp .br{stroke:var(--fg);stroke-width:var(--lw-profile)}
 body.limestone .lotp .br.hz{fill:var(--patina-true);fill-opacity:.55}
 body.limestone .lotp .br.dtl{stroke-width:var(--lw-detail)}
-/* a purchase, step by step: the step that may leave escrow marked by a heavier bar and its name in the bold */
-body.limestone .tl li b{font-weight:600;font-size:clamp(19px,1.6vw,22px)}
-body.limestone .tl li.m::before{height:4px;top:7.5px;background:var(--fg)}
-body.limestone .tl .w{font-size:14px}
-/* the side figures in the margin, as the market sheet's */
-body.limestone .prose .side b{font-weight:700;font-stretch:70%;font-size:80px;line-height:.82;--ls:-.02em}
-body.limestone .prose .side.long b{font-size:56px}
+/* (the step marks, the side figures and the drop capital's removal are in site.css, which the notes share) */
 /* a neighbourhood's figures, the label lines of the folds, the loupe and the pan: one small register, sentence case */
 body.limestone .prose .mk-at{font-size:15px;color:var(--muted)}
 body.limestone :is(.loupe-hint,.pan-hint){font-size:14px}
 body.limestone :is(.prose,.cap) .mk-fold summary{font-size:15px}
-/* the drop capital belongs to the old sheet: the brief opens on its first word as written */
-body.limestone .prose.lead h2:first-child + p::first-letter,body.limestone .prose.lead h2:first-child + .side + p::first-letter{float:none;font:inherit;padding:0;color:inherit}
 /* the Hamptons house going up, step by step: the same wash as the skyline's illustrative house */
 body.limestone .mk-launch .sold{fill:var(--patina-true);fill-opacity:.55}
 /* (on a phone the district maps' names stand at 13px against a much narrower plate, so they take Archivo's narrowest

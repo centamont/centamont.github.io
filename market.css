@@ -468,15 +468,9 @@ body.limestone .mk-el:is(.mi,.ny) .wl{font-family:var(--body);font-weight:500;fo
 body.limestone .lotp .br{stroke:var(--fg);stroke-width:var(--lw-profile)}
 body.limestone .lotp .br.hz{fill:var(--patina-true);fill-opacity:.55}
 body.limestone .lotp .br.dtl{stroke-width:var(--lw-detail)}
-body.limestone .tl li b{font-weight:600;font-size:clamp(19px,1.6vw,22px)}
-body.limestone .tl li.m::before{height:4px;top:7.5px;background:var(--fg)}
-body.limestone .tl .w{font-size:14px}
-body.limestone .prose .side b{font-weight:700;font-stretch:70%;font-size:80px;line-height:.82;--ls:-.02em}
-body.limestone .prose .side.long b{font-size:56px}
 body.limestone .prose .mk-at{font-size:15px;color:var(--muted)}
 body.limestone :is(.loupe-hint,.pan-hint){font-size:14px}
 body.limestone :is(.prose,.cap) .mk-fold summary{font-size:15px}
-body.limestone .prose.lead h2:first-child + p::first-letter,body.limestone .prose.lead h2:first-child + .side + p::first-letter{float:none;font:inherit;padding:0;color:inherit}
 body.limestone .mk-launch .sold{fill:var(--patina-true);fill-opacity:.55}
 @media (max-width:600px){body.limestone .mk-fig .dmap text{font-stretch:62%}}
 body.limestone .prose,body.limestone main.page:not(.wide):not(.lot) > .wrap > .prose{font-size:19px;max-width:638px}
