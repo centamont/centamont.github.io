@@ -1335,72 +1335,8 @@ html:not(.js) .ins-chart{display:none}
 .mk-list dd .ul{padding:0;margin:0}
 
 /* ==== The instrument home (December 25) =============================================================================
-   The home pages wear the firm's new sheet: limestone ground, drafting ink, Century Patina as the one field and fill, Archivo
-   for every word (its condensed bold for the headlines and the count, its normal width for the text, tabular figures for
-   every reading), no grain, no spaced capitals, no bronze. The rest of the site moves over page by page; until then
-   these rules are scoped to body.home, and the page's colour names are redefined here so the shared header, map, letter
-   and footer take the new sheet without a rule of their own each. */
-body.home{
-  /* the palette Dylan chose on 25 December, "Century Patina, true": Drafting Ink, Limestone and Century Patina at its true
-     shade (Pantone 623), with the neutrals beside them. Patina is a field or a fill, never text on limestone (1.9:1);
-     whatever stands on patina is ink (8.2:1). About 70 limestone, 25 ink, 5 patina; one patina field a page */
-  --ink:#14161A; --limestone:#EAEEEC; --paper:#F3F6F5; --patina-true:#8DB7AC; --patina-wash:#CCE0DA;
-  --ink-80:#383E3F; --ink-60:#646A6B; --rule-c:#B4B9B7; --hairline:#D4D8D7;
-  --ivory:var(--limestone); --ivory-rgb:234,238,236;
-  --bg:var(--limestone); --sheet:var(--paper); --fg:var(--ink); --muted:var(--ink-80); --faint:var(--ink-60); --rule:var(--rule-c); --grid:var(--hairline);
-  --accent:var(--ink); --seal:var(--ink); --sold:var(--ink); --line:var(--ink); --sold-line:var(--ink);
-  --patina:var(--patina-true); --patina-700:var(--patina-true); --patina-300:var(--patina-true); --patina-hi:var(--patina-true);
-  /* bronze leaves the home: whatever still asks for it gets the ink's own greys */
-  --bronze:var(--ink-60); --bronze-300:var(--hairline); --bronze-500:var(--ink-60); --bronze-600:var(--ink-60); --bronze-700:var(--ink-80); --bronze-800:var(--ink);
-  --bronze-rgb:100,106,107; --bronze-300-rgb:212,216,215;
-  /* the ink bands (the picture's band, the footer's ground): limestone text, captions a step back */
-  --band:var(--ink); --band-fg:var(--limestone); --band-muted:#ADB2B1; --band-rule:#2B2F33; --hero-rgb:20,22,26; --hero-lede:var(--hairline);
-  --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M.5.5 5 5 9.5.5' fill='none' stroke='%2314161A'/%3E%3C/svg%3E");
-  --display:'Archivo','Archivo fallback','Helvetica Neue',Arial,sans-serif; --body:var(--display);
-  --max:1360px;
-  line-height:1.55;font-size:17px
-}
-:root[data-theme="dark"] body.home{
-  --bg:var(--ink); --sheet:#1B1E22; --fg:var(--limestone); --muted:#C9CDCC; --faint:#ADB2B1; --rule:#3A3F43; --grid:#2B2F33;
-  --accent:var(--patina-true); --seal:var(--limestone); --sold:var(--limestone); --line:var(--limestone); --sold-line:var(--limestone);
-  --bronze-500:#ADB2B1; --bronze-600:#ADB2B1; --bronze-700:#C9CDCC; --band:#0E1013; --band-rule:#2B2F33;
-  --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M.5.5 5 5 9.5.5' fill='none' stroke='%23EAEEEC'/%3E%3C/svg%3E")
-}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body.home{
-  --bg:var(--ink); --sheet:#1B1E22; --fg:var(--limestone); --muted:#C9CDCC; --faint:#ADB2B1; --rule:#3A3F43; --grid:#2B2F33;
-  --accent:var(--patina-true); --seal:var(--limestone); --sold:var(--limestone); --line:var(--limestone); --sold-line:var(--limestone);
-  --bronze-500:#ADB2B1; --bronze-600:#ADB2B1; --bronze-700:#C9CDCC; --band:#0E1013; --band-rule:#2B2F33;
-  --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M.5.5 5 5 9.5.5' fill='none' stroke='%23EAEEEC'/%3E%3C/svg%3E")}}
-/* (the window's own ground under the page, the same as --bg above; html sits outside body, so it is named again here) */
-html:has(body.home){background:#EAEEEC}
-:root[data-theme="dark"]:has(body.home){background:#14161A}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]):has(body.home){background:#14161A}}
-body.home ::selection{background:var(--patina-wash);color:var(--ink)}
-/* the paper is smooth: no grain on the ground or the header */
-body.home::after,body.home header.site::after{display:none}
-/* one register of type: words are set as written, never in spaced capitals. A rule that wants tracking names it in --ls */
-body.home *,body.home *::before,body.home *::after{text-transform:none!important;letter-spacing:var(--ls,normal)!important}
-body.home :is(h1,h2,h3,.display){font-family:var(--display);font-weight:700;font-stretch:72%;line-height:.95;--ls:-.02em}
-body.home h3{font-weight:600;font-stretch:88%;line-height:1.1;--ls:-.01em}
-body.home :is(b,strong){font-weight:600}
-/* Archivo is drawn upright only: what once leaned (the map's place names, the letter's blanks) stands */
-body.home *,body.home *::placeholder{font-style:normal!important}
-
-/* the header: the wordmark alone (the massif is retired), the sections in plain words */
-/* (a solid ground, never a blur: a backdrop filter would make the header the frame of the drawer it opens) */
-body.home header.site{background:var(--bg);border-color:transparent}
-body.home header.site.scrolled,body.home header.site:not(.top){border-color:var(--rule)}
-body.home .mark .sym{display:none}
-body.home .mark{translate:none;align-items:center}
-@media (min-width:821px){body.home .mark{--wm:14px}}
-body.home nav.main a,body.home .mk-btn{font-size:15px;color:var(--muted)}
-body.home nav.main a:is(:hover,[aria-current]),body.home .mk-btn:hover{color:var(--fg)}
-body.home .lang a{font-size:13px}
-
-/* buttons: ink slabs with the words in sentence case */
-body.home .btn{font-size:15px;font-weight:500;padding:17px 22px;border-radius:2px;gap:14px}
-body.home .btn svg{width:18px}
-
+   The home pages' own parts in the firm's new sheet. The sheet itself (the palette, Archivo, the header, the buttons, no
+   grain, no spaced capitals) is body.limestone in site.css, which the home pages and every page moved over so far carry. */
 /* ---- First screen: the words on the left, the Monday sheet on the right -------------------------------------------- */
 .ih{padding-block:calc(var(--hdr) + clamp(20px,4vh,52px)) clamp(32px,5vh,56px);border-top:0}
 .ih-board{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(28px,4vw,72px);min-height:calc(100svh - var(--hdr) - clamp(52px,9vh,108px));align-items:stretch}
