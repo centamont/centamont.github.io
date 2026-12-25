@@ -648,3 +648,6 @@ body.limestone :is(.prose,.cap) .mk-fold summary{font-size:15px}
 body.limestone .prose.lead h2:first-child + p::first-letter,body.limestone .prose.lead h2:first-child + .side + p::first-letter{float:none;font:inherit;padding:0;color:inherit}
 /* the Hamptons house going up, step by step: the same wash as the skyline's illustrative house */
 body.limestone .mk-launch .sold{fill:var(--patina-true);fill-opacity:.55}
+/* (on a phone the district maps' names stand at 13px against a much narrower plate, so they take Archivo's narrowest
+   width, and the few set at the plate's edge are moved clear by their own --ph) */
+@media (max-width:600px){body.limestone .mk-fig .dmap text{font-stretch:62%}}

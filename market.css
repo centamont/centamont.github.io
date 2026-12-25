@@ -478,3 +478,4 @@ body.limestone :is(.loupe-hint,.pan-hint){font-size:14px}
 body.limestone :is(.prose,.cap) .mk-fold summary{font-size:15px}
 body.limestone .prose.lead h2:first-child + p::first-letter,body.limestone .prose.lead h2:first-child + .side + p::first-letter{float:none;font:inherit;padding:0;color:inherit}
 body.limestone .mk-launch .sold{fill:var(--patina-true);fill-opacity:.55}
+@media (max-width:600px){body.limestone .mk-fig .dmap text{font-stretch:62%}}

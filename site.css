@@ -1294,4 +1294,6 @@ body.limestone .rp-proj{stroke-width:2;stroke-dasharray:1 5}
 body.limestone .chart svg text{font-stretch:68%}
 body.limestone .chart .sv .now-k{fill:var(--fg)}
 body.limestone .chart :is(.ov .pt.now,.sv .cp){stroke:var(--fg)}
+body.limestone .prose,body.limestone main.page:not(.wide):not(.lot) > .wrap > .prose{font-size:19px;max-width:638px}
+@media (max-width:640px){body.limestone .prose{font-size:18px}}
 @media print{:root:not([data-print]) body.limestone{--bg:#fff;--sheet:#fff;--fg:var(--ink);--muted:var(--ink-80);--faint:var(--ink-60);--rule:var(--rule-c);--grid:var(--hairline);--accent:var(--ink);--seal:var(--ink);--sold:var(--ink);--line:var(--ink);--sold-line:var(--ink);--band:#fff;--band-fg:var(--ink);--band-muted:var(--ink-80);--band-rule:var(--rule-c);color-scheme:light}html:has(body.limestone){background:#fff!important}}
