@@ -382,7 +382,7 @@ const vt = e.viewTransition, to = vt && e.activation && e.activation.entry && e.
 if (!to || night()) return;
 let u; try { u = new URL(to); } catch (err) { return; }
 const home = /\/(index\.html)?$/.test(u.pathname) && !/\/journal\/(index\.html)?$/.test(u.pathname);
-const lands = (home || /private-clients\.html$/.test(u.pathname)) && (!u.hash || u.hash === '#top');
+const lands = home && (!u.hash || u.hash === '#top');
 const sp = inkSpans(), ink = sp.reduce((t, q) => t + q[1] - q[0], 0) / innerHeight;
 const over = !!(header && header.classList.contains('over'));
 if (lands ? !over || ink < 0.85 : over || ink > 0.15) { vt.skipTransition(); return; }

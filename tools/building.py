@@ -459,6 +459,25 @@ def stack_svg(lang, klass='rp-stack', label=True, live=False):
     return ''.join(o)
 
 
+def ahead_path(x, y):
+    """The field between the contracts and the plan wherever the contracts lead it (the new sheet fills it in patina; where
+    they fall behind, the field closes to nothing, since behind the plan is never filled). Its top runs along the higher of
+    the two week by week, with the weeks where they cross added, and its foot back along the plan."""
+    top, foot = [], []
+    for wk in range(WEEK + 1):
+        a, p = CONTRACTS[wk], plan_at(wk)
+        if wk:
+            a0, p0 = CONTRACTS[wk - 1], plan_at(wk - 1)
+            d0, d1 = a0 - p0, a - p
+            if d0 * d1 < 0:
+                t = d0 / (d0 - d1)
+                v = p0 + t * (p - p0)
+                top.append((wk - 1 + t, v)); foot.append((wk - 1 + t, v))
+        top.append((wk, max(a, p))); foot.append((wk, p))
+    pts = top + foot[::-1]
+    return 'M' + 'L'.join(f'{f1(x(w))} {f1(y(n))}' for w, n in pts) + 'Z'
+
+
 def pace_svg(lang):
     w = W[lang]
     X0, X1, Y0, Y1, WK = 40, 548, 18, 424, 60
@@ -478,6 +497,7 @@ def pace_svg(lang):
     o.append(f'<text class="rp-t up" x="{f1(x(WEEK) - 6)}" y="42" text-anchor="end">{w["this_week"]}</text>')
     plan = 'M' + 'L'.join(f'{f1(x(wk))} {f1(y(plan_at(wk)))}' for wk in range(0, WK + 1, 2))
     o.append(f'<path class="rp-plan" d="{plan}"/>')
+    o.append(f'<path class="rp-ahead" d="{ahead_path(x, y)}"/>')
     act = 'M' + 'L'.join(f'{f1(x(wk))} {f1(y(n))}' for wk, n in enumerate(CONTRACTS))
     o.append(f'<path class="rp-act" d="{act}"/>')
     o.append(f'<path class="rp-proj" d="M{f1(x(WEEK))} {f1(y(SIGNED))}L{f1(x(MEET))} {f1(y(THRESHOLD))}"/>')
