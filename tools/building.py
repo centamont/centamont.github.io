@@ -1,7 +1,7 @@
 """The one building: the tower on the home page, and every drawing and figure that shows it elsewhere.
 
-The home page's hero is a photograph of this tower, rendered from _src/model.js, and the instrument below it shows its
-stacking plan and sales curve from launch to week 48 (the stack-home and curve-home parts, which _src/home.js moves with
+The home page's hero is a photograph of this tower, rendered from _src/model.js, and the instrument shows the
+building lying down, its sales curve and its readings from launch to week 48 (the lie-home, curve-home and facts-home parts, which _src/home.js moves with
 the reader's scroll). Everything else that shows a building (the developers page's six steps, the specimen
 weekly report and its price list, the two journal notes that quote the report, the specimen project site, the launch
 drawings on the market pages and the home's three bays) shows this one, at one moment of one sale, so a visitor can
@@ -303,7 +303,9 @@ W = {
                stack_aria='Specimen inventory by level of the tower on our home page: {sold} residences under contract, '
                           '{res} reserved, {open} available and {later} not yet released, on levels 4 to 34.',
                pace_aria='Specimen pace: {signed} contracts by week {week} against {plan} in the plan. The pre-sale '
-                         'threshold, half of the {n} residences, is {t}.'),
+                         'threshold, half of the {n} residences, is {t}.',
+               f_plan='Against plan', f_meet='Threshold of {t}, at this pace', f_par='Threshold, in the plan',
+               f_esc='Deposits in escrow'),
     'es': dict(level='Piso', city='Ciudad', bay='Bahía', side='Lado', this_week='Esta semana',
                weeks='Semanas desde el lanzamiento', week='Semana', roof='Cubierta', lobby='Vestíbulo',
                r=['Primera etapa', 'Segunda etapa', 'Tercera etapa'],
@@ -311,7 +313,9 @@ W = {
                           'bajo contrato, {res} reservadas, {open} disponibles y {later} aún sin salir a la venta, en '
                           'los pisos 4 a 34.',
                pace_aria='Ritmo de ejemplo: {signed} contratos en la semana {week}, frente a {plan} en el plan. El '
-                         'umbral de preventa, la mitad de las {n} residencias, es {t}.'),
+                         'umbral de preventa, la mitad de las {n} residencias, es {t}.',
+               f_plan='Frente al plan', f_meet='Umbral de {t}, a este ritmo', f_par='Umbral, en el plan',
+               f_esc='Depósitos en garantía'),
     'pt': dict(level='Andar', city='Cidade', bay='Baía', side='Lado', this_week='Esta semana',
                weeks='Semanas desde o lançamento', week='Semana', roof='Cobertura', lobby='Lobby',
                r=['Primeira etapa', 'Segunda etapa', 'Terceira etapa'],
@@ -319,7 +323,9 @@ W = {
                           'contrato, {res} reservadas, {open} disponíveis e {later} ainda fora de venda, nos andares '
                           '4 a 34.',
                pace_aria='Ritmo de exemplo: {signed} contratos na semana {week}, contra {plan} no plano. O patamar de '
-                         'pré-venda, metade das {n} residências, é {t}.'),
+                         'pré-venda, metade das {n} residências, é {t}.',
+               f_plan='Contra o plano', f_meet='Patamar de {t}, neste ritmo', f_par='Patamar, no plano',
+               f_esc='Depósitos em garantia'),
 }
 
 
@@ -491,7 +497,46 @@ def curve_home(lang):
     return (f'<div class="ins-curve" id="insCurve" role="img" aria-label="'
             + w['pace_aria'].format(signed=SIGNED, week=WEEK, plan=PLAN_NOW, n=RESIDENCES, t=THRESHOLD)
             + f'" data-c="{",".join(map(str, CONTRACTS))}" data-p="{plan}" data-n="{RESIDENCES}" data-t="{THRESHOLD}"'
-            f' data-meet="{MEET}" data-res="{RESERVED}" data-open="{next(wk for wk, n in enumerate(CONTRACTS) if n >= len(RELEASE_ONE))}"></div>')
+            f' data-meet="{MEET}" data-par="{MEET_PAR}" data-res="{RESERVED}" data-open="{next(wk for wk, n in enumerate(CONTRACTS) if n >= len(RELEASE_ONE))}"></div>')
+
+
+def lie_home(lang):
+    """The home page's instrument: the building lying down, its levels 4 to 34 left to right, the city side above the bay
+    side, each residence a cell that _src/home.js fills in by its rank in the order of sale and its release, and under
+    them the three releases (the cells' columns and the releases' spans, 8, 9 and 14 levels, are set in home.css)."""
+    w = W[lang]
+    aria = w['stack_aria'].replace(*{'en': ('of the tower on our home page', 'of the illustrative tower'),
+                                     'es': ('de la torre de nuestra página de inicio', 'de la torre ilustrativa'),
+                                     'pt': ('da torre da nossa página inicial', 'da torre ilustrativa')}[lang])
+    aria = aria.format(sold=COUNTS.get('sold', 0), res=COUNTS.get('res', 0), open=COUNTS.get('open', 0),
+                       later=COUNTS.get('later', 0))
+    o = [f'<div class="ins-lie" role="img" aria-label="{aria}">']
+    for s, name in ((1, w['city']), (0, w['bay'])):
+        o.append(f'<span class="lie-k" aria-hidden="true">{name}</span><div class="lie-row">')
+        for k in range(RES0, RES1):
+            o.append(f'<i class="rp-c {state(k, s)}" data-r="{RANK[k * 2 + s]}" data-l="{release_of(k)}"></i>')
+        o.append('</div>')
+    o.append('<div class="lie-rel" aria-hidden="true">')
+    for i in (2, 0, 1):
+        a, b = RELEASES[i]
+        o.append(f'<span><b>{w["r"][i]}</b> {a + 1}–{b + 1}</span>')
+    o.append('</div></div>')
+    return ''.join(o)
+
+
+def facts_home(lang):
+    """The readings under the home page's curve: against the plan and the deposits held move with the week (from the
+    deposits week by week written here); the two weeks the threshold falls are this week's forecasts."""
+    w = W[lang]
+    esc = ','.join(f'{0.2 * sum(price(k + 1, s) for _, k, s in by_rank()[:n]) / 1e6:.1f}' for n in CONTRACTS)
+    m = f'{ESCROW / 1e6:.1f}'
+    e = 'US$&nbsp;' + m.replace('.', ',') + '&nbsp;mi' if lang == 'pt' else f'${m}M'
+    d = SIGNED - PLAN_NOW
+    return (f'<dl class="ins-facts" id="insFacts" data-e="{esc}">'
+            f'<div class="f-up"><dt>{w["f_plan"]}</dt><dd id="insDp">{"+" if d > 0 else "−" if d < 0 else ""}{abs(d)}</dd></div>'
+            f'<div class="f-fc"><dt>{w["f_meet"].format(t=THRESHOLD)}</dt><dd>{w["week"]} {MEET}</dd></div>'
+            f'<div class="f-fc"><dt>{w["f_par"]}</dt><dd>{w["week"]} {MEET_PAR}</dd></div>'
+            f'<div><dt>{w["f_esc"]}</dt><dd id="insEs">{e}</dd></div></dl>')
 
 
 # The developers page's six steps, each a small elevation of the tower on its site (180 x 186, the ground at 176).
@@ -796,6 +841,8 @@ PARTS = {
     'pace': lambda lang: pace_svg(lang),
     'stack-home': lambda lang: stack_svg(lang, 'rp-stack ins-stack', live=True),
     'curve-home': lambda lang: curve_home(lang),
+    'lie-home': lambda lang: lie_home(lang),
+    'facts-home': lambda lang: facts_home(lang),
     'price': lambda lang: price_rows(lang),
     'plan-ps': lambda lang: plan_svg(lang),
     'elev-ps': lambda lang: elev_svg(lang),
