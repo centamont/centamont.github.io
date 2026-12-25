@@ -861,6 +861,17 @@ test('the firm\'s facts are written from one file', async ({}, info) => {
   expect(out, 'a page is stale: run python3 tools/firm.py').toBe('');
 });
 
+// Every law, tax and practice figure the site states is in the rules register, tools/rules.json, with its source and a
+// review date, and every market sheet carries its own next review: a figure past its date, or a page that no longer says
+// what its rule records, fails here until someone reads the source again.
+test('every law and figure is within its review date', async ({}, info) => {
+  test.skip(info.project.name !== 'desktop', 'file check, once');
+  let out = '';
+  try { execFileSync('python3', ['tools/rules.py', '--check'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); }
+  catch (e) { out = String(e.stdout || e.message); }
+  expect(out, 'read the source, then update the page and tools/rules.json (python3 tools/rules.py lists what is due)').toBe('');
+});
+
 // The one building every specimen shows (the tower on the home page: its elevation, stacking plan, pace, price list,
 // plan and the developer page's six steps) is drawn by tools/building.py between <!-- building:NAME --> markers.
 test('the specimen drawings are written from the tower\'s model', async ({}, info) => {
