@@ -322,3 +322,77 @@ section.sheet-rp + section,.sheet-rp section + section{border-top:0}
   .rp-head dt{font-size:13px;letter-spacing:.08em}
 }
 @media (min-width:341px) and (max-width:520px){.rp-head dt{white-space:nowrap}}
+body.limestone .sheet-rp{border-top:3px solid var(--fg)}
+body.limestone .sheet-rp::before{display:none}
+body.limestone .sheet-rp::after{border-color:var(--rule)}
+body.limestone .page.report .rp-top .standfirst::before{background:var(--fg)}
+body.limestone :is(.sheet-rp small,.sheet-rp dt,.rp-table th,.px-grid th,.sl-facts dt){font-size:14px;font-weight:400;color:var(--faint)}
+body.limestone .rp-block h2,body.limestone .sl-res h3,body.limestone .ps-h3{font-family:var(--body);font-size:17px;font-weight:600;font-stretch:100%;line-height:1.3;--ls:0;color:var(--fg)}
+body.limestone .rp-block h2{border-bottom-color:var(--fg)}
+body.limestone .rp-head dd{font-family:var(--body);font-weight:500;font-size:clamp(19px,1.6vw,23px);line-height:1.25}
+body.limestone :is(.rp-figs dd.fig,.rp-ledger dd.fig,.rp-lede .num,.sl-k){font-weight:700;font-stretch:66%;--ls:-.02em}
+body.limestone .rp-figs dd.fig{font-size:clamp(64px,7vw,116px);line-height:.85}
+body.limestone .rp-ledger dd.fig{font-size:clamp(40px,3.8vw,56px);line-height:.95}
+body.limestone .rp-lede{font-family:var(--body);font-size:clamp(19px,1.6vw,22px);font-weight:500;line-height:1.35}
+body.limestone .rp-lede .num{font-size:2em;line-height:.9;margin-right:.08em;vertical-align:-.06em}
+body.limestone :is(.rp-funnel,.rp-src) b,body.limestone .rp-table td.num{font-family:var(--body);font-weight:700;font-stretch:70%;font-size:24px}
+body.limestone .rp-table td:nth-child(3){font-family:var(--body);font-size:17px;font-weight:600;white-space:normal}
+:root body.limestone .rp-funnel .bar i{background:var(--rule);box-shadow:none;opacity:1}
+:root body.limestone .rp-funnel li:last-child .bar i{background:var(--fg)}
+:root body.limestone .rp-src .bar i{background:var(--fg);opacity:1;height:4px}
+body.limestone :is(.rp-funnel,.rp-src) .bar{border-bottom-color:var(--rule)}
+body.limestone .rp-next li{font-family:var(--body);font-size:clamp(18px,1.5vw,21px);font-weight:500;line-height:1.4}
+body.limestone .rp-next li::before{font-weight:700;font-stretch:70%;font-size:22px;color:var(--fg)}
+body.limestone .px-grid td{font-family:var(--body);font-size:clamp(16px,1.3vw,19px)}
+body.limestone .px-grid tbody th{font-family:var(--body);font-size:17px}
+body.limestone .px-grid td.r1{border:1.5px solid var(--fg);font-weight:600}
+body.limestone .rp-key .k-r1{border:1.5px solid var(--fg)}
+body.limestone .px-grid td.kb{border-color:var(--rule)}
+body.limestone .sl-k{font-size:clamp(56px,5vw,80px);line-height:.85;color:var(--fg)}
+body.limestone .sl-res{border-top:3px solid var(--fg)}
+body.limestone .sl-res h2{font-size:clamp(26px,2.3vw,34px)}
+body.limestone .sl-pick{border-color:var(--fg);background:var(--fg);color:var(--bg);font-size:14px;font-weight:500;padding:4px 10px}
+body.limestone .sl-facts dd{font-weight:500}
+body.limestone .sl-el .rp-t{font-weight:400}
+body.limestone .lp-in legend,body.limestone .lp-stack h2{font-family:var(--display);font-weight:700;font-stretch:72%;line-height:1;--ls:-.02em;font-size:clamp(30px,2.6vw,40px)}
+body.limestone .lp-tx label,body.limestone .cv-ctl label{font-size:15px;font-weight:500;color:var(--muted)}
+body.limestone .lp-tx input{font-family:var(--body);font-weight:400;font-size:22px}
+body.limestone .cv-ctl output{font-family:var(--body);font-weight:700;font-stretch:72%;font-size:28px;color:var(--fg)}
+body.limestone .cv-read dt{font-size:14px;font-weight:400;color:var(--faint)}
+body.limestone .cv-read dd{font-family:var(--body);font-weight:700;font-stretch:78%;font-size:clamp(26px,2.3vw,34px);line-height:1.05}
+body.limestone .cv-say{font-family:var(--body);font-size:clamp(18px,1.4vw,20px);font-weight:500;color:var(--fg)}
+body.limestone .lp-fig figcaption,body.limestone .lp-read small{font-size:14px}
+body.limestone .lp-svg .cv-area{fill:var(--fg);opacity:.045}
+body.limestone .lp-svg .cv-line{stroke:var(--fg);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+body.limestone .lp-svg .cv-dot{fill:var(--patina-true);stroke:var(--fg);stroke-width:2;r:6.5px}
+body.limestone .lp-svg .cv-dott{font-weight:600}
+body.limestone .lp-svg .cv-grid .axis{stroke-width:1.5}
+body.limestone .lp-svg .cv-grid line:not(.axis):not(.phase){stroke-dasharray:none}
+body.limestone .lp-band{fill:var(--grid);opacity:.3}
+body.limestone :is(.cv-grid text,.lp-fl){font-weight:400}
+body.limestone .lp-now b,body.limestone .lp-key b{font-family:var(--body);font-weight:700;font-stretch:72%}
+body.limestone .lp-now{font-size:13px;font-weight:400;border-top-width:3px}
+body.limestone .lp-in{border-top-width:3px}
+body.limestone .lp-stack{border-top-width:3px}
+.ps-sheet{--c-body:var(--body)}
+body.limestone .ps-site{--body:'Jost','Jost fallback','Helvetica Neue',Arial,sans-serif;font-family:var(--body);line-height:1.55}
+body.limestone .ps-site :is(.ps-name i,.rp-block h2){font-style:italic!important}
+body.limestone .ps-site :is(.ps-name,.rp-block h2){font-family:var(--display);font-stretch:100%}
+body.limestone .ps-site .ps-name{font-weight:400;line-height:1;--ls:-.015em}
+body.limestone .ps-site .rp-block h2{font-size:clamp(24px,2.1vw,30px);font-weight:400;line-height:1.2;--ls:0}
+body.limestone .ps-site :is(.ps-kick,.ps-nav a,.ps-h3,.ps-table thead th,.ps-f:not(.ps-as) label,.ps-as legend,.btn){text-transform:uppercase!important;--ls:.14em;font-weight:500}
+body.limestone .ps-site :is(.ps-kick,.ps-nav a,.ps-h3,.ps-table thead th,.ps-f:not(.ps-as) label,.ps-as legend){font-size:14px}
+body.limestone .ps-site .ps-h3{color:var(--faint)}
+body.limestone .ps-site :is(.ps-wm,.ps-wm *){text-transform:uppercase!important;--ls:.46em;font-family:var(--display);font-weight:400}
+body.limestone .ps-site .rp-lede{font-size:clamp(18px,1.5vw,20px);font-weight:400;line-height:1.5;color:var(--read)}
+body.limestone .ps-site .ps-opt{text-transform:none!important;--ls:.04em;font-weight:400}
+body.limestone .ps-site .btn{border-radius:999px;font-size:14px;padding:16px 24px}
+body.limestone .ps-site .ps-table tbody th,body.limestone .ps-site .ps-table td:last-child,body.limestone .ps-site .ps-rooms li::before{font-family:var(--display);font-weight:400;font-stretch:100%}
+body.limestone .ps-site .ps-table tbody th small{font-family:var(--body)}
+body.limestone .ps-site .ps-thanks{font-family:var(--display);font-weight:400;font-stretch:100%}
+body.limestone .ps-site .rp-t{font-family:var(--body)}
+body.limestone .ps-site .ps-f :is(input,select){font-family:var(--body)}
+body.limestone .ps-note{--body:var(--c-body);font-family:var(--body)}
+body.limestone .ps-note .ps-nk{font-size:14px;font-weight:500;color:var(--faint)}
+body.limestone .ps-note{border-left:0;border-top:3px solid var(--fg)}
+@media (max-width:600px){body.limestone .ps-site .ps-nav a{font-size:13px;--ls:.1em}}
