@@ -1335,43 +1335,47 @@ html:not(.js) .ins-chart{display:none}
 .mk-list dd .ul{padding:0;margin:0}
 
 /* ==== The instrument home (December 25) =============================================================================
-   The home pages wear the firm's new sheet: limestone ground, drafting ink, Century Patina as the one signal, Archivo
+   The home pages wear the firm's new sheet: limestone ground, drafting ink, Century Patina as the one field and fill, Archivo
    for every word (its condensed bold for the headlines and the count, its normal width for the text, tabular figures for
    every reading), no grain, no spaced capitals, no bronze. The rest of the site moves over page by page; until then
    these rules are scoped to body.home, and the page's colour names are redefined here so the shared header, map, letter
    and footer take the new sheet without a rule of their own each. */
 body.home{
-  --ivory:#ECECE7; --ivory-rgb:236,236,231;
-  --bg:#ECECE7; --sheet:#F4F4F0; --fg:#14161A; --muted:#3F4247; --faint:#5B5E62; --rule:#C9CAC4; --grid:#D9D9D3;
-  --accent:#2E4A40; --seal:#14161A; --sold:#14161A; --line:#14161A; --sold-line:#14161A;
-  --patina:#2E4A40; --patina-700:#2E4A40; --patina-300:#8AA69B; --patina-hi:#9CC2B2;
+  /* the palette Dylan chose on 25 December, "Century Patina, true": Drafting Ink, Limestone and Century Patina at its true
+     shade (Pantone 623), with the neutrals beside them. Patina is a field or a fill, never text on limestone (1.9:1);
+     whatever stands on patina is ink (8.2:1). About 70 limestone, 25 ink, 5 patina; one patina field a page */
+  --ink:#14161A; --limestone:#EAEEEC; --paper:#F3F6F5; --patina-true:#8DB7AC; --patina-wash:#CCE0DA;
+  --ink-80:#383E3F; --ink-60:#646A6B; --rule-c:#B4B9B7; --hairline:#D4D8D7;
+  --ivory:var(--limestone); --ivory-rgb:234,238,236;
+  --bg:var(--limestone); --sheet:var(--paper); --fg:var(--ink); --muted:var(--ink-80); --faint:var(--ink-60); --rule:var(--rule-c); --grid:var(--hairline);
+  --accent:var(--ink); --seal:var(--ink); --sold:var(--ink); --line:var(--ink); --sold-line:var(--ink);
+  --patina:var(--patina-true); --patina-700:var(--patina-true); --patina-300:var(--patina-true); --patina-hi:var(--patina-true);
   /* bronze leaves the home: whatever still asks for it gets the ink's own greys */
-  --bronze:#6E7175; --bronze-300:#C9CBC6; --bronze-500:#6E7175; --bronze-600:#55585C; --bronze-700:#3F4247; --bronze-800:#2A2C30;
-  --bronze-rgb:110,113,117; --bronze-300-rgb:201,203,198;
-  --band:#14161A; --band-fg:#ECECE7; --band-muted:#B8BAB6; --band-rule:#34373C; --hero-rgb:20,22,26; --hero-lede:#D6D7D2;
-  /* on the ink band: its text, its labels, its notes and the patina that reads on ink */
-  --band-text:#D6D7D2; --band-label:#9C9E9B; --band-note:#8E908D; --band-line:#3A3D42; --night-header:rgba(18,20,23,.92);
+  --bronze:var(--ink-60); --bronze-300:var(--hairline); --bronze-500:var(--ink-60); --bronze-600:var(--ink-60); --bronze-700:var(--ink-80); --bronze-800:var(--ink);
+  --bronze-rgb:100,106,107; --bronze-300-rgb:212,216,215;
+  /* the ink bands (the picture's band, the footer's ground): limestone text, captions a step back */
+  --band:var(--ink); --band-fg:var(--limestone); --band-muted:#ADB2B1; --band-rule:#2B2F33; --hero-rgb:20,22,26; --hero-lede:var(--hairline);
   --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M.5.5 5 5 9.5.5' fill='none' stroke='%2314161A'/%3E%3C/svg%3E");
   --display:'Archivo','Archivo fallback','Helvetica Neue',Arial,sans-serif; --body:var(--display);
   --max:1360px;
   line-height:1.55;font-size:17px
 }
 :root[data-theme="dark"] body.home{
-  --bg:#121417; --sheet:#1A1D21; --fg:#ECECE7; --muted:#C3C5C0; --faint:#A9ACA7; --rule:#2E3136; --grid:#2C3035;
-  --accent:#9CC2B2; --seal:#ECECE7; --sold:#ECECE7; --line:#ECECE7; --sold-line:#ECECE7; --patina:#9CC2B2;
-  --bronze-500:#8E9194; --bronze-600:#A3A6A2; --bronze-700:#C3C5C0; --band:#0A0B0D; --band-rule:#2A2D31;
-  --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M.5.5 5 5 9.5.5' fill='none' stroke='%23ECECE7'/%3E%3C/svg%3E")
+  --bg:var(--ink); --sheet:#1B1E22; --fg:var(--limestone); --muted:#C9CDCC; --faint:#ADB2B1; --rule:#3A3F43; --grid:#2B2F33;
+  --accent:var(--patina-true); --seal:var(--limestone); --sold:var(--limestone); --line:var(--limestone); --sold-line:var(--limestone);
+  --bronze-500:#ADB2B1; --bronze-600:#ADB2B1; --bronze-700:#C9CDCC; --band:#0E1013; --band-rule:#2B2F33;
+  --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M.5.5 5 5 9.5.5' fill='none' stroke='%23EAEEEC'/%3E%3C/svg%3E")
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body.home{
-  --bg:#121417; --sheet:#1A1D21; --fg:#ECECE7; --muted:#C3C5C0; --faint:#A9ACA7; --rule:#2E3136; --grid:#2C3035;
-  --accent:#9CC2B2; --seal:#ECECE7; --sold:#ECECE7; --line:#ECECE7; --sold-line:#ECECE7; --patina:#9CC2B2;
-  --bronze-500:#8E9194; --bronze-600:#A3A6A2; --bronze-700:#C3C5C0; --band:#0A0B0D; --band-rule:#2A2D31;
-  --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M.5.5 5 5 9.5.5' fill='none' stroke='%23ECECE7'/%3E%3C/svg%3E")}}
+  --bg:var(--ink); --sheet:#1B1E22; --fg:var(--limestone); --muted:#C9CDCC; --faint:#ADB2B1; --rule:#3A3F43; --grid:#2B2F33;
+  --accent:var(--patina-true); --seal:var(--limestone); --sold:var(--limestone); --line:var(--limestone); --sold-line:var(--limestone);
+  --bronze-500:#ADB2B1; --bronze-600:#ADB2B1; --bronze-700:#C9CDCC; --band:#0E1013; --band-rule:#2B2F33;
+  --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M.5.5 5 5 9.5.5' fill='none' stroke='%23EAEEEC'/%3E%3C/svg%3E")}}
 /* (the window's own ground under the page, the same as --bg above; html sits outside body, so it is named again here) */
-html:has(body.home){background:#ECECE7}
-:root[data-theme="dark"]:has(body.home){background:#121417}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]):has(body.home){background:#121417}}
-body.home ::selection{background:var(--patina);color:#ECECE7}
+html:has(body.home){background:#EAEEEC}
+:root[data-theme="dark"]:has(body.home){background:#14161A}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]):has(body.home){background:#14161A}}
+body.home ::selection{background:var(--patina-wash);color:var(--ink)}
 /* the paper is smooth: no grain on the ground or the header */
 body.home::after,body.home header.site::after{display:none}
 /* one register of type: words are set as written, never in spaced capitals. A rule that wants tracking names it in --ls */
@@ -1419,19 +1423,19 @@ body.home .btn svg{width:18px}
 .ih-chart .ins-curve{position:absolute;inset:0}
 .ih-chart svg{display:block;width:100%;height:100%;overflow:visible}
 .ic-t{font:400 13px var(--body);fill:var(--faint);font-variant-numeric:tabular-nums}
-.ic-pt{fill:var(--patina);font-weight:600}
+.ic-pt{fill:var(--fg);font-weight:600}
 .ic-m{fill:var(--fg);font-weight:500}
 .ic-grid{stroke:var(--grid);stroke-width:1}
 .ic-axis{stroke:var(--fg);stroke-width:1.5}
-.ic-lim{stroke:var(--patina);stroke-width:1.5}
+.ic-lim{stroke:var(--fg);stroke-width:1.25}
 .ic-plan{fill:none;stroke:var(--faint);stroke-width:1.5;stroke-dasharray:5 5}
 .ic-ahead{fill:var(--patina)}
 .ic-act{fill:none;stroke:var(--fg);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
 .ic-proj{fill:none;stroke:var(--fg);stroke-width:2;stroke-dasharray:1 5;stroke-linecap:round}
 .ic-now{stroke:var(--fg);stroke-width:1}
 .ic-dot{fill:var(--fg)}
-:root[data-theme="dark"] .ic-ahead{fill-opacity:.55}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ic-ahead{fill-opacity:.55}}
+:root[data-theme="dark"] .ic-ahead{fill-opacity:.75}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ic-ahead{fill-opacity:.75}}
 /* the slider lies under the curve's foot, unseen until the keyboard brings it forward */
 .ih-scrub{position:absolute;left:0;right:0;bottom:-8px;height:30px}
 .ih-scrub input{width:100%;height:30px;margin:0;opacity:0;cursor:ew-resize;accent-color:var(--fg)}
@@ -1443,7 +1447,7 @@ html:not(.js) .ih-chart{display:none}
 .ins-facts div{min-width:0}
 .ins-facts dt{color:var(--faint)}
 .ins-facts dd{margin:2px 0 0;font-size:20px;font-weight:600;color:var(--fg);font-variant-numeric:lining-nums tabular-nums}
-.ins-facts .f-up dd{color:var(--patina)}
+.ins-facts .f-up dd{display:inline-block;padding:0 6px;margin-left:-6px;background:var(--patina);color:var(--ink)}
 .ins-facts .f-fc dd{transition:color var(--t-move) var(--ease-out)}
 /* (before it, their figures step back to the labels' grey, which still reads at full contrast: never a fade) */
 .ins-facts.past .f-fc dd{color:var(--faint);font-weight:500}
@@ -1461,35 +1465,37 @@ html:not(.js) .ih-chart{display:none}
 .ih-fig figcaption{font-size:13px;line-height:1.4;color:var(--faint)}
 @media (prefers-reduced-motion:reduce){.lie-row i,.ins-facts .f-fc dd{transition:none}}
 
-/* ---- Screen two: what changes next Monday, on ink ------------------------------------------------------------------ */
-.mv{background:var(--band);color:var(--band-fg);padding-block:clamp(64px,11vh,128px);border-top:0;
-  --fg:var(--band-fg);--muted:var(--band-muted);--faint:var(--band-label);--rule:var(--band-line);--accent:var(--patina-hi)}
+/* ---- Screen two: what changes next Monday, on the page's one patina field ------------------------------------------------------------------ */
+.mv{background:var(--patina-true);color:var(--ink);padding-block:clamp(64px,11vh,128px);border-top:0;
+  --fg:var(--ink);--muted:var(--ink-80);--faint:var(--ink-80);--rule:rgba(20,22,26,.28);--accent:var(--ink)}
 .mv-grid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(28px,4vw,72px)}
 .mv h2{font-weight:720;font-stretch:70%;font-size:clamp(40px,4.4vw,72px);line-height:.92;margin:0 0 20px}
 .mv-head p{color:var(--muted);max-width:30em;margin:0 0 22px}
-.mv-head .more{color:var(--patina-hi)}
+.mv-head .more{color:var(--ink)}
 .mv-table{width:100%;border-collapse:collapse;font-size:16px;line-height:1.45}
 .mv-table th{text-align:left;font-weight:500;color:var(--faint);font-size:13px;padding:0 16px 10px 0;border-bottom:1.5px solid var(--fg)}
 .mv-table td{padding:16px 16px 16px 0;border-bottom:1px solid var(--rule);vertical-align:top}
 .mv-table td.num{font-weight:700;font-stretch:70%;font-size:30px;line-height:1}
-.mv-table td.mv-do{color:var(--patina-hi);font-weight:600;white-space:nowrap}
-.mv-table td:last-child{color:var(--band-text)}
+.mv-table td.mv-do{color:var(--ink);font-weight:650;white-space:nowrap}
+.mv-table td:last-child{color:var(--ink-80)}
 .mv-nh{margin:40px 0 0;font-family:var(--body);font-size:14px;font-weight:500;font-stretch:100%;line-height:1.3;color:var(--faint);--ls:normal}
 .mv-next{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 36px}
-.mv-next li{border-top:1.5px solid var(--patina-300);padding-top:12px;color:var(--band-text)}
-.mv-foot{grid-column:1/-1;margin:8px 0 0;font-size:13px;color:var(--band-note)}
-:root[data-theme="dark"] .mv{border-block:1px solid var(--band-rule)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mv{border-block:1px solid var(--band-rule)}}
+.mv-next li{border-top:1.5px solid var(--ink);padding-top:12px;color:var(--ink)}
+.mv-foot{grid-column:1/-1;margin:8px 0 0;font-size:13px;color:var(--ink-80)}
 
 /* ---- The rest of the sheet, in the same hand ----------------------------------------------------------------------- */
 body.home .head :is(h2,.display){font-weight:720;font-stretch:70%}
 body.home .tr-i h3{font-size:clamp(24px,2.2vw,32px)}
-body.home .shot-head .more{color:var(--patina-hi)}
-body.home .shot{--accent:var(--patina-hi)}
+body.home .shot-head .more{color:var(--patina-true)}
+body.home .shot{--accent:var(--patina-true)}
 /* the map's names keep the width their places were set for: Archivo a little narrowed takes Cormorant's measure */
 body.home .chart svg text{font-stretch:68%}
 body.home .mk-list dd{font-weight:400;font-size:clamp(19px,1.5vw,22px)}
 body.home .mk-list dt{font-weight:500;font-size:14px}
+body.home .mk-list > div:first-child dt,body.home .lv.now .when{color:var(--fg)}
+/* on the map, patina marks the places open now as a fill ringed in ink, and their names stay ink */
+body.home .chart .sv .now-k{fill:var(--fg)}
+body.home .chart :is(.ov .pt.now,.sv .cp){stroke:var(--fg)}
 body.home #contact h2.display{font-weight:800;font-stretch:64%;line-height:.88}
 
 @media (min-width:821px) and (max-width:1100px){
