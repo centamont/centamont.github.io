@@ -1284,4 +1284,13 @@ body.limestone .rp-dot{fill:var(--fg);stroke:none}
 body.limestone .rp-now{stroke:var(--fg);stroke-dasharray:none;opacity:1}
 body.limestone .rp-proj{stroke-width:2;stroke-dasharray:1 5}
 @media (max-width:420px){body.limestone .rp-pace :is(.rp-t,.rp-m){font-stretch:75%}}
+body.limestone .prose .side{border-top-color:var(--fg)}
+body.limestone .prose .side b{font-weight:700;font-stretch:70%;font-size:80px;line-height:.82;--ls:-.02em}
+body.limestone .prose .side.long b{font-size:56px}
+body.limestone .prose.lead h2:first-child + p::first-letter,body.limestone .prose.lead h2:first-child + .side + p::first-letter{float:none;font:inherit;padding:0;color:inherit}
+body.limestone .tl li b{font-weight:600;font-size:clamp(19px,1.6vw,22px)}
+body.limestone .tl li.m::before{height:4px;top:7.5px;background:var(--fg)}
+body.limestone .tl .w{font-size:14px}
+body.limestone .next-k{font-size:14px;color:var(--faint)}
+body.limestone .next-t{font-weight:700;font-stretch:72%;line-height:1.02;--ls:-.015em;font-size:32px}
 @media print{:root:not([data-print]) body.limestone{--bg:#fff;--sheet:#fff;--fg:var(--ink);--muted:var(--ink-80);--faint:var(--ink-60);--rule:var(--rule-c);--grid:var(--hairline);--accent:var(--ink);--seal:var(--ink);--sold:var(--ink);--line:var(--ink);--sold-line:var(--ink);--band:#fff;--band-fg:var(--ink);--band-muted:var(--ink-80);--band-rule:var(--rule-c);color-scheme:light}html:has(body.limestone){background:#fff!important}}
