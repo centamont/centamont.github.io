@@ -10,10 +10,10 @@ const cmWords = ({
     planner: 'https://centamont.com/es/planificador.html?',
     and: 'y',
     salute: 'Estimados socios:', sign: 'Saludos cordiales,', ps: 'P. D. ',
-    asks: { where: 'el barrio', units: 'el número de residencias', area: 'la zona', mkt: 'su mercado', niche: 'su especialidad', name: 'su nombre', company: 'el nombre de su empresa', email: 'su correo electrónico' },
+    asks: { where: 'el barrio', units: 'el número de residencias', area: 'la zona', mkt: 'su mercado', niche: 'su especialidad', name: 'su nombre', company: 'el nombre de su empresa', email: 'su correo electrónico', msg: 'su mensaje' },
     of: ', de ', plan: 'Mi plan: ',
     ask: (l) => 'Complete primero ' + l + ', para que los socios sepan quién les escribe y por qué.',
-    subject: { dev: 'Desarrollador', buy: 'Cliente privado', adv: 'Asesor' },
+    subject: { dev: 'Desarrollador', buy: 'Cliente privado', adv: 'Asesor', msg: 'Mensaje' },
     residences: (n) => n + (n === '1' ? ' residencia' : ' residencias'),
     copied: ['Su carta está abierta en su correo, dirigida a ', '. Si no se abrió nada, también está copiada: péguela en un mensaje nuevo a esa dirección. Un socio le responderá personalmente para concertar una primera conversación.'],
     launchIn: (m, y) => 'en ' + ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'][m - 1] + ' de ' + y,
@@ -26,10 +26,10 @@ const cmWords = ({
     planner: 'https://centamont.com/pt/planejador.html?',
     and: 'e',
     salute: 'Prezados sócios,', sign: 'Atenciosamente,',
-    asks: { where: 'o bairro', units: 'o número de residências', area: 'a região', mkt: 'o seu mercado', niche: 'o seu foco', name: 'o seu nome', company: 'o nome da sua empresa', email: 'o seu e-mail' },
+    asks: { where: 'o bairro', units: 'o número de residências', area: 'a região', mkt: 'o seu mercado', niche: 'o seu foco', name: 'o seu nome', company: 'o nome da sua empresa', email: 'o seu e-mail', msg: 'a sua mensagem' },
     of: ', ', plan: 'Meu plano: ',
     ask: (l) => 'Preencha primeiro ' + l + ', para que os sócios saibam quem está escrevendo e por quê.',
-    subject: { dev: 'Incorporadora', buy: 'Cliente privado', adv: 'Consultor' },
+    subject: { dev: 'Incorporadora', buy: 'Cliente privado', adv: 'Consultor', msg: 'Mensagem' },
     residences: (n) => n + (n === '1' ? ' residência' : ' residências'),
     copied: ['Sua carta está aberta no seu e-mail, endereçada a ', '. Se nada abriu, ela também foi copiada: cole-a em uma nova mensagem para esse endereço. Um sócio responderá pessoalmente para marcar uma primeira conversa.'],
     launchIn: (m, y) => 'em ' + ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'][m - 1] + ' de ' + y,
@@ -55,7 +55,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const paras = [...form.querySelectorAll('.body')];
     // (a reminder about the blanks of one letter means nothing once another is chosen: it goes, with its marks)
     let mark = () => {};
-    const show = () => { const v = form.querySelector('input[name="as"]:checked').value; paras.forEach((p) => { p.hidden = p.dataset.for !== v; }); form.querySelectorAll('.sign [data-for]').forEach((e) => { e.hidden = e.dataset.for !== v; }); if (reminding) { reminding = ''; note.textContent = ''; form.querySelectorAll('.sheet input').forEach((i) => { i.classList.remove('miss'); i.removeAttribute('aria-invalid'); i.removeAttribute('aria-describedby'); }); } mark(); };
+    const show = () => { const v = form.querySelector('input[name="as"]:checked').value; paras.forEach((p) => { p.hidden = p.dataset.for !== v; }); form.querySelectorAll('.sign [data-for]').forEach((e) => { e.hidden = e.dataset.for !== v; }); const post = form.querySelector('p.ps'); if (post) post.hidden = v === 'msg'; if (reminding) { reminding = ''; note.textContent = ''; form.querySelectorAll('.sheet input, .sheet textarea').forEach((i) => { i.classList.remove('miss'); i.removeAttribute('aria-invalid'); i.removeAttribute('aria-describedby'); }); } mark(); };
     let reminding = '';
     // (the name, and for a developer the company, under the letter)
     const signed = () => [...form.querySelectorAll('.sign input')].filter((i) => !i.closest('[hidden]'));
@@ -116,9 +116,10 @@ document.addEventListener('DOMContentLoaded', function () {
     };
     form.querySelectorAll('input[name="as"]').forEach((r) => r.addEventListener('change', soft));
     show(); addEventListener('pageshow', show);
-    // A link can choose who is writing: ?as=buy from another page, data-as on a link within this one.
+    // A link can choose who is writing: ?as=buy from another page, data-as on a link within this one. The menu's "Write to
+    // us" asks for ?as=msg, the plain message (name, email and the words themselves), on the home page's letter.
     // (a page whose letter has one voice, the buyer's on private-clients.html, keeps it)
-    const preset = (v) => { const r = ['dev', 'buy', 'adv'].includes(v) && form.querySelector('input[name="as"][value="' + v + '"]'); if (!r) return; r.checked = true; show(); };
+    const preset = (v) => { const r = ['dev', 'buy', 'adv', 'msg'].includes(v) && form.querySelector('input[name="as"][value="' + v + '"]'); if (!r) return; r.checked = true; show(); };
     try {
       const q = new URLSearchParams(location.search), v = q.get('as');
       // (the launch planner's link also carries the building's size and neighborhood into the developer's letter)
@@ -164,10 +165,15 @@ document.addEventListener('DOMContentLoaded', function () {
     form.querySelectorAll('.sheet select').forEach((s) => { const fit = () => { if (native) return; s.style.width = s.options[s.selectedIndex].text.length * 0.42 + 1.5 + 'em'; }; s.addEventListener('change', fit); fit(); });
     // The postscript is the one line the writer fills in freely, for whatever the blanks above do not ask: it starts one
     // line tall and grows with what is written (field-sizing does this where the browser has it; the height here, elsewhere).
-    const ps = form.elements.ps;
-    if (ps) { const grow = () => { ps.style.height = 'auto'; ps.style.height = ps.scrollHeight + 'px'; }; ps.addEventListener('input', grow); addEventListener('resize', grow); grow(); }
+    // (the plain message, "Someone else", grows the same way from three lines, and loses its reminder mark once written in)
+    const ps = form.elements.ps, msg = form.elements.msg;
+    [ps, msg].forEach((f) => { if (!f) return; const grow = () => { f.style.height = 'auto'; f.style.height = f.scrollHeight + 'px'; }; f.addEventListener('input', grow); addEventListener('resize', grow); grow(); });
+    if (msg) msg.addEventListener('input', () => { if (msg.classList.contains('miss')) { msg.classList.remove('miss'); msg.removeAttribute('aria-invalid'); msg.removeAttribute('aria-describedby'); remind(); } });
     const text = () => {
-      const p = paras.find((x) => !x.hidden), c = p.cloneNode(true), src = [...p.querySelectorAll('input, select')];
+      const p0 = paras.find((x) => !x.hidden);
+      // the plain message is the writer's own words, kept as written, line breaks and all
+      if (p0.dataset.for === 'msg') { const name = form.querySelector('input[name="name"]').value.trim(); return cmSay('salute', 'Dear partners,') + '\n\n' + msg.value.trim() + '\n\n' + cmSay('sign', 'With regards,') + '\n' + name; }
+      const p = p0, c = p.cloneNode(true), src = [...p.querySelectorAll('input, select')];
       // an optional clause left blank stays out of the letter
       p.querySelectorAll('[data-opt]').forEach((o, k) => { if (![...o.querySelectorAll('input')].some((i) => i.value.trim())) c.querySelectorAll('[data-opt]')[k].dataset.drop = ''; });
       c.querySelectorAll('input, select').forEach((f, k) => { f.replaceWith(document.createTextNode(src[k].value.trim() || '…')); });
@@ -191,21 +197,21 @@ document.addEventListener('DOMContentLoaded', function () {
     const subject = () => {
       const v = form.querySelector('input[name="as"]:checked').value, val = (k) => { const i = form.elements[k]; return i && i.value ? i.value.trim() : ''; };
       const name = val('name'), co = signed().find((i) => i.name === 'company'), of = co && co.value.trim();
-      const role = (cmWords.subject || { dev: 'Developer', buy: 'Private client', adv: 'Advisor' })[v];
-      const units = val('units'), about = v === 'dev' ? [val('where'), units && cmSay('residences', (n) => n + (n === '1' ? ' residence' : ' residences'), units)].filter(Boolean).join(', ') : val(v === 'buy' ? 'area' : 'mkt');
+      const role = (cmWords.subject || { dev: 'Developer', buy: 'Private client', adv: 'Advisor', msg: 'Message' })[v];
+      const units = val('units'), about = v === 'dev' ? [val('where'), units && cmSay('residences', (n) => n + (n === '1' ? ' residence' : ' residences'), units)].filter(Boolean).join(', ') : v === 'msg' ? '' : val(v === 'buy' ? 'area' : 'mkt');
       return role + ': ' + name + (of ? cmSay('of', ' of ') + of : '') + (about ? ' · ' + about : '');
     };
     // The status note is built from text and, where it names the address, one link: nothing is ever parsed as HTML.
     // It is emptied first and filled on the next frame, so a screen reader announces a repeated message again.
     const say = (...parts) => { note.textContent = ''; requestAnimationFrame(() => { note.replaceChildren(...parts); }); };
     // what each blank asks for, so a reminder can name the ones left empty
-    const asks = cmWords.asks || { where: 'the neighborhood', units: 'the number of residences', area: 'the area', mkt: 'your market', niche: 'your focus', name: 'your name', company: 'your company', email: 'your email' };
+    const asks = cmWords.asks || { where: 'the neighborhood', units: 'the number of residences', area: 'the area', mkt: 'your market', niche: 'your focus', name: 'your name', company: 'your company', email: 'your email', msg: 'your message' };
     const list = (a) => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' ' + cmSay('and', 'and') + ' ' + a[a.length - 1]);
     const ask = (empty) => cmSay('ask', (l) => 'Fill in ' + l + ' first, so the partners know who is writing and why.', list(empty.map((i) => asks[i.name] || i.getAttribute('aria-label').toLowerCase())));
     // As each named blank is filled, the reminder names only the ones still empty, and goes once none is.
     function remind() {
       if (!reminding) return;
-      const left = [...paras.find((x) => !x.hidden).querySelectorAll('input'), ...signed()].filter((i) => i.classList.contains('miss'));
+      const left = [...paras.find((x) => !x.hidden).querySelectorAll('input, textarea'), ...signed()].filter((i) => i.classList.contains('miss'));
       const t = left.length ? ask(left) : '';
       if (t !== reminding) { reminding = t; note.textContent = t; }
     }
@@ -235,7 +241,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (busy) return;
       if (trap.value) { busy = true; box.hidden = true; say(cmSay('sent', 'Your letter is with the partners. A partner will reply personally to arrange a first conversation.')); return; }
       const p = paras.find((x) => !x.hidden);
-      const empty = [...p.querySelectorAll('input'), ...signed()].filter((i) => !i.value.trim() && !i.closest('[data-opt]'));
+      const empty = [...p.querySelectorAll('input, textarea'), ...signed()].filter((i) => !i.value.trim() && !i.closest('[data-opt]'));
       if (empty.length) {
         // each blank left empty is marked, and names the reminder as its description
         empty.forEach((i) => { i.classList.add('miss'); i.setAttribute('aria-invalid', 'true'); i.setAttribute('aria-describedby', 'letterNote'); });

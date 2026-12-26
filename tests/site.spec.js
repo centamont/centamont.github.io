@@ -741,6 +741,32 @@ test('the letter sends through its form service, and falls back to email', async
   }
 });
 
+// The plain message asks only for the words, a name and an email, and sends them as written.
+test('the plain message sends with only a name, an email and the words', async ({ page }) => {
+  for (const [path, salute] of [['/', 'Dear partners,'], ['/es/', null], ['/pt/', null]]) {
+    let sent = null;
+    await page.goto(path + '?as=msg');
+    const to = await page.locator('#letter').getAttribute('data-send');
+    await page.route(to, async (r) => { sent = r.request().postDataJSON(); await r.fulfill({ status: 200, contentType: 'application/json', body: '{}' }); });
+    await page.locator('#letter').scrollIntoViewIfNeeded();
+    await expect(page.locator('#letter textarea[name="msg"]')).toBeVisible();
+    await expect(page.locator('#letter .ps')).toBeHidden();
+    await page.locator('#letter button[data-to="send"]').click();
+    await expect(page.locator('#letter textarea[name="msg"]')).toHaveAttribute('aria-invalid', 'true');
+    expect(sent).toBe(null);
+    await page.locator('#letter textarea[name="msg"]').fill('A question about a building.\nSecond line.');
+    await page.locator('#letter input[name="name"]').fill('Ana Ruiz');
+    await page.locator('#letter input[name="email"]').fill('ana@ruiz.example');
+    await page.locator('#letter button[data-to="send"]').click();
+    await expect.poll(() => sent).not.toBe(null);
+    expect(sent.email).toBe('ana@ruiz.example');
+    expect(sent._subject).toMatch(/^(Message|Mensaje|Mensagem): Ana Ruiz$/);
+    expect(sent.message).toContain('A question about a building.\nSecond line.');
+    if (salute) expect(sent.message).toBe('Dear partners,\n\nA question about a building.\nSecond line.\n\nWith regards,\nAna Ruiz');
+    await page.unroute(to);
+  }
+});
+
 // The letter carries one field no reader sees or reaches. A letter that comes with it filled, as only a program filling
 // every box would send, is answered as sent and goes nowhere; an ordinary letter sends it empty.
 test('the letter keeps a hidden field that only a program fills', async ({ page }) => {
@@ -835,12 +861,14 @@ test('every page runs under its security policy with nothing refused', async ({ 
 // One address for every inquiry, written out in every page's title block. The menu's "Write to us" opens the letter, which
 // is sent from the page (a phone with no mail account set up can still write): the page's own letter where it has one,
 // otherwise the home page's, in the page's language.
+// (it opens the plain message, "Someone else", on the home page's letter: a name, an email and the words themselves)
 test('every page gives the office address, and its menu opens the letter', async () => {
   const pages = ['', 'journal/', 'es/', 'pt/'].flatMap((d) => readdirSync(d || '.').filter((f) => f.endsWith('.html')).map((f) => d + f));
-  const home = { 'Write to us': '/#letter', 'Escríbanos': '/es/#letter', 'Escreva-nos': '/pt/#letter' };
+  const home = { 'Write to us': '/?as=msg#letter', 'Escríbanos': '/es/?as=msg#letter', 'Escreva-nos': '/pt/?as=msg#letter' };
   const missing = pages.filter((p) => {
-    const html = readFileSync(p, 'utf8'), hd = [...html.matchAll(/<a class="hd" href="([^"]*)">([^<]*)/g)];
-    return !html.includes('<a href="mailto:office@centamont.com">office@<wbr>centamont.com</a></dd>') || !hd.length || hd.some(([, href, word]) => href !== (html.includes('id="letter"') ? '#letter' : home[word]));
+    const html = readFileSync(p, 'utf8'), hd = [...html.matchAll(/<a class="hd" href="([^"]*)"( data-as="msg")?>([^<]*)/g)];
+    const own = html.includes('name="as" value="msg"');
+    return !html.includes('<a href="mailto:office@centamont.com">office@<wbr>centamont.com</a></dd>') || !hd.length || hd.some(([, href, as, word]) => (own ? href !== '#letter' || !as : href !== home[word] || as));
   });
   expect(missing).toEqual([]);
 });
@@ -848,13 +876,15 @@ test('every page gives the office address, and its menu opens the letter', async
 // On a phone, the menu's "Write to us" closes the menu and lands on the letter, ready to write in.
 test('the phone menu writes to us through the letter', async ({ browser }) => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
-  for (const [from, to] of [['/developers.html', /\/developers\.html#letter$/], ['/south-florida.html', /\/#letter$/], ['/es/dallas.html', /\/es\/#letter$/]]) {
+  for (const [from, to] of [['/', /\/#letter$/], ['/developers.html', /\/#letter$/], ['/south-florida.html', /\/#letter$/], ['/es/dallas.html', /\/es\/#letter$/]]) {
     await page.goto(from);
     await page.locator('#menuBtn').click();
     await page.locator('.tools .hd').click();
     await expect(page).toHaveURL(to);
     await expect(page.locator('html')).not.toHaveClass(/menu-open/);
-    await expect(page.locator('#letter textarea[name="ps"]')).toBeAttached();
+    await expect(page.locator('#letter input[name="as"][value="msg"]')).toBeChecked();
+    await expect(page.locator('#letter textarea[name="msg"]')).toBeVisible();
+    await expect(page.locator('#letter input[name="where"]')).toBeHidden();
     await expect(page.locator('#letter')).toBeInViewport();
   }
   await page.close();
