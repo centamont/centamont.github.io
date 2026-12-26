@@ -170,10 +170,17 @@ try { ok = document.execCommand('copy'); } catch (err) {}
 a.remove(); if (was && was.focus) was.focus();
 return ok;
 };
+const trap = document.createElement('input');
+trap.type = 'text'; trap.name = '_gotcha'; trap.tabIndex = -1; trap.autocomplete = 'off';
+const pit = document.createElement('div');
+pit.setAttribute('aria-hidden', 'true');
+pit.style.cssText = 'position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden';
+pit.appendChild(trap); form.appendChild(pit);
 let busy = false;
 form.addEventListener('submit', (e) => {
 e.preventDefault();
 if (busy) return;
+if (trap.value) { busy = true; box.hidden = true; say(cmSay('sent', 'Your letter is with the partners. A partner will reply personally to arrange a first conversation.')); return; }
 const p = paras.find((x) => !x.hidden);
 const empty = [...p.querySelectorAll('input'), ...signed()].filter((i) => !i.value.trim() && !i.closest('[data-opt]'));
 if (empty.length) {
@@ -197,7 +204,7 @@ const seen = () => requestAnimationFrame(() => { const d = note.getBoundingClien
 if (form.dataset.send && mail && window.fetch) {
 busy = true; box.hidden = true; say(cmSay('sending', 'Sending your letter…'));
 const field = (k) => { const i = signed().find((x) => x.name === k); return i ? i.value.trim() : ''; };
-fetch(form.dataset.send, { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify({ email: mail.value.trim(), name: field('name'), company: field('company'), _subject: subject(), message: t, page: location.pathname }), signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined })
+fetch(form.dataset.send, { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify({ email: mail.value.trim(), name: field('name'), company: field('company'), _subject: subject(), message: t, page: location.pathname, _gotcha: trap.value }), signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined })
 .then((r) => { if (!r.ok) throw new Error(r.status); })
 .then(() => { say(cmSay('sent', 'Your letter is with the partners. A partner will reply personally to arrange a first conversation.')); seen(); setTimeout(() => { busy = false; }, 4000); },
 () => {
